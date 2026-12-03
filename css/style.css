@@ -195,6 +195,16 @@ body {
 /* Vague entre les sections */
 .wave-top { display: block; width: 100%; height: auto; }
 
+/* Cartes de l'équipe : légère inclinaison au survol */
+.team-card img {
+  border-radius: 1.25rem;
+  box-shadow: 0 18px 40px -18px rgba(1, 22, 39, .7);
+  transition: transform .4s cubic-bezier(.2, .8, .2, 1.2), box-shadow .4s ease;
+}
+.team-card:nth-child(odd):hover img  { transform: translateY(-8px) rotate(-2deg); }
+.team-card:nth-child(even):hover img { transform: translateY(-8px) rotate(2deg); }
+.team-card:hover img { box-shadow: 0 28px 50px -20px rgba(1, 22, 39, .85); }
+
 /* ---------- Galerie ----------
    1re image en grand, les suivantes deux par deux.
    S'il en reste une seule sur la dernière ligne, elle prend toute la largeur. */
