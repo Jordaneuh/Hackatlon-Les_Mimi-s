@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Les Mimi's — Cellule de communication du CCA · Mission AURORA</title>
-  <meta name="description" content="Les Mimi's, cellule de communication du CCA : suivez la mission AURORA en direct, infusée comme un bon café sous les étoiles." />
+  <title>Les Mimi's · Mission AURORA – Centre de Contrôle Aurora</title>
+  <meta name="description" content="Les Mimi's, cellule de communication du Centre de Contrôle Aurora. L'Odyssey IV est en orbite autour de Kepler-452c : suivez la mission AURORA avec nous." />
   <meta name="theme-color" content="#011627" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23011627'/%3E%3Cpath d='M8 13h13v6a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z' fill='%23741523'/%3E%3Cellipse cx='14.5' cy='13' rx='6.5' ry='1.6' fill='%23FFD4E6'/%3E%3Cpath d='M21 15h1.5a2.5 2.5 0 0 1 0 5H21' stroke='%23741523' stroke-width='1.8' fill='none'/%3E%3Ccircle cx='24' cy='7' r='1.6' fill='%23FFE884'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23011627'/%3E%3Cpath d='M16 5l2.6 8.4L27 16l-8.4 2.6L16 27l-2.6-8.4L5 16l8.4-2.6z' fill='%23FFE884'/%3E%3C/svg%3E" />
 
   <link rel="preload" href="assets/fonts/Pally-Variable.woff2" as="font" type="font/woff2" crossorigin />
 
@@ -36,20 +36,10 @@
 
   <a href="#mission" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:bg-etoile focus:text-nuit focus:px-4 focus:py-2 focus:rounded-full">Aller au contenu</a>
 
-  <!-- =================== HEADER =================== -->
+  <!-- Header -->
   <header id="header" class="fixed top-0 inset-x-0 z-50 transition-all duration-300">
     <nav class="max-w-6xl mx-auto px-4 sm:px-6 h-16 md:h-20 flex items-center justify-between" aria-label="Navigation principale">
-      <a href="#accueil" class="flex items-center gap-3 group">
-        <!-- Logo : tasse-planète -->
-        <svg class="w-10 h-10 transition-transform duration-500 group-hover:-rotate-12" viewBox="0 0 40 40" aria-hidden="true">
-          <circle cx="20" cy="20" r="19" fill="#741523" />
-          <path d="M11 17h15v6a7 7 0 0 1-7 7h-1a7 7 0 0 1-7-7z" fill="#FFD4E6" />
-          <ellipse cx="18.5" cy="17" rx="7.5" ry="1.8" fill="#011627" opacity=".35" />
-          <path d="M26 19h1.6a3 3 0 0 1 0 6H26" stroke="#FFD4E6" stroke-width="2" fill="none" stroke-linecap="round" />
-          <ellipse cx="20" cy="30.5" rx="13" ry="2.4" fill="none" stroke="#FFE884" stroke-width="1.6" />
-          <circle cx="30" cy="9" r="1.8" fill="#FFE884" />
-          <path d="M16 13c-1-1.5 1-2.5 0-4M20 13c-1-1.5 1-2.5 0-4" stroke="#B6EBFF" stroke-width="1.4" fill="none" stroke-linecap="round" />
-        </svg>
+      <a href="#accueil" class="flex items-center">
         <span class="leading-tight">
           <span class="block text-lg md:text-xl font-bold text-rose">Les Mimi's</span>
           <span class="block text-[11px] uppercase tracking-[.2em] text-ciel/80">Cellule com · CCA</span>
@@ -58,8 +48,8 @@
 
       <ul class="hidden md:flex items-center gap-8 text-sm font-medium">
         <li><a href="#mission" class="nav-link hover:text-etoile transition-colors">Mission AURORA</a></li>
-        <li><a href="#apropos" class="nav-link hover:text-etoile transition-colors">À propos</a></li>
-        <li><a href="#equipe" class="nav-link hover:text-etoile transition-colors">L'équipage</a></li>
+        <li><a href="#equipage" class="nav-link hover:text-etoile transition-colors">L'équipage</a></li>
+        <li><a href="#apropos" class="nav-link hover:text-etoile transition-colors">La cellule</a></li>
         <li><a href="#contact" class="ml-2 inline-flex items-center gap-2 rounded-full bg-etoile text-nuit px-5 py-2.5 font-bold hover:bg-rose transition-colors">Suivre la mission</a></li>
       </ul>
 
@@ -75,123 +65,70 @@
     <div id="mobile-menu" class="md:hidden hidden px-4 pb-6 bg-nuit/95 backdrop-blur-lg border-b border-rose/10">
       <ul class="flex flex-col gap-1 text-lg font-medium">
         <li><a href="#mission" class="block py-3 border-b border-rose/10">Mission AURORA</a></li>
-        <li><a href="#apropos" class="block py-3 border-b border-rose/10">À propos</a></li>
-        <li><a href="#equipe" class="block py-3 border-b border-rose/10">L'équipage</a></li>
+        <li><a href="#equipage" class="block py-3 border-b border-rose/10">L'équipage</a></li>
+        <li><a href="#apropos" class="block py-3 border-b border-rose/10">La cellule</a></li>
         <li class="pt-4"><a href="#contact" class="block text-center rounded-full bg-etoile text-nuit px-5 py-3 font-bold">Suivre la mission</a></li>
       </ul>
     </div>
   </header>
 
   <main class="relative z-10">
-    <!-- =================== HERO =================== -->
+    <!-- Hero -->
     <section id="accueil" class="relative min-h-[100svh] flex items-center pt-24 pb-16 overflow-hidden">
       <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
 
       <div class="relative max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-12 items-center w-full">
         <div class="text-center lg:text-left">
           <p class="inline-flex items-center gap-2 rounded-full border border-ciel/30 bg-ciel/5 px-4 py-1.5 text-xs sm:text-sm text-ciel mb-6">
-            <span class="relative flex h-2.5 w-2.5">
-              <span class="absolute inline-flex h-full w-full rounded-full bg-etoile opacity-75 animate-ping"></span>
-              <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-etoile"></span>
-            </span>
-            Transmission en cours · <span id="mission-day">Jour 001</span>
+            <span class="h-2 w-2 rounded-full bg-etoile"></span>
+            En direct · Odyssey IV en orbite de Kepler-452c
           </p>
 
           <h1 class="text-5xl sm:text-6xl lg:text-7xl font-bold leading-[.95] text-rose">
             Mission<br />
-            <span class="bg-gradient-to-r from-ciel via-rose to-etoile bg-clip-text text-transparent">AURORA</span>
+            <span class="text-etoile">AURORA</span>
           </h1>
 
           <p class="mt-6 text-lg sm:text-xl text-rose/80 max-w-xl mx-auto lg:mx-0">
-            Là-haut, l'équipage d'AURORA explore les lumières du ciel polaire.
-            Ici-bas, on vous sert chaque étape de l'aventure&nbsp;: bien chaude, bien infusée, sous les étoiles.
+            Après 18 mois de voyage, l'Odyssey IV et ses six astronautes sont arrivés en orbite autour de Kepler-452c.
+            Les premières images de la surface arrivent. Depuis le Centre de Contrôle Aurora, on vous raconte tout, en direct.
           </p>
 
           <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
-            <a href="#mission" class="rounded-full bg-etoile text-nuit px-7 py-3.5 font-bold hover:bg-rose transition-colors shadow-[0_0_40px_-8px_#FFE884]">Découvrir la mission</a>
+            <a href="#mission" class="rounded-full bg-etoile text-nuit px-7 py-3.5 font-bold hover:bg-rose transition-colors ">Découvrir la mission</a>
             <a href="#apropos" class="rounded-full border border-rose/30 px-7 py-3.5 font-medium hover:border-etoile hover:text-etoile transition-colors">Qui sont les Mimi's&nbsp;?</a>
           </div>
 
           <dl class="mt-12 grid grid-cols-3 gap-4 max-w-md mx-auto lg:mx-0 text-center lg:text-left">
             <div>
-              <dt class="text-xs uppercase tracking-widest text-ciel/70">Altitude</dt>
-              <dd class="text-2xl sm:text-3xl font-bold text-rose"><span data-count="408">0</span><span class="text-base text-rose/60"> km</span></dd>
+              <dt class="text-xs uppercase tracking-widest text-ciel/70">Distance</dt>
+              <dd class="text-2xl sm:text-3xl font-bold text-rose"><span data-count="1400">0</span><span class="block text-sm font-medium text-rose/60">années-lumière</span></dd>
             </div>
             <div>
               <dt class="text-xs uppercase tracking-widest text-ciel/70">Équipage</dt>
-              <dd class="text-2xl sm:text-3xl font-bold text-rose"><span data-count="4">0</span><span class="text-base text-rose/60"> astros</span></dd>
+              <dd class="text-2xl sm:text-3xl font-bold text-rose"><span data-count="6">0</span><span class="block text-sm font-medium text-rose/60">astronautes</span></dd>
             </div>
             <div>
-              <dt class="text-xs uppercase tracking-widest text-ciel/70">Orbites</dt>
-              <dd class="text-2xl sm:text-3xl font-bold text-rose"><span data-count="16">0</span><span class="text-base text-rose/60">/jour</span></dd>
+              <dt class="text-xs uppercase tracking-widest text-ciel/70">Voyage</dt>
+              <dd class="text-2xl sm:text-3xl font-bold text-rose"><span data-count="18">0</span><span class="block text-sm font-medium text-rose/60">mois</span></dd>
             </div>
           </dl>
         </div>
 
-        <!-- Illustration : la tasse-planète -->
-        <div class="relative mx-auto w-full max-w-[460px] float" aria-hidden="true">
-          <svg viewBox="0 0 400 400" class="w-full h-auto drop-shadow-[0_30px_60px_rgba(116,21,35,.5)]">
-            <defs>
-              <linearGradient id="mug" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#9a2133" />
-                <stop offset="1" stop-color="#741523" />
-              </linearGradient>
-              <radialGradient id="latte" cx=".4" cy=".4" r=".7">
-                <stop offset="0" stop-color="#FFD4E6" />
-                <stop offset="1" stop-color="#f4b6cf" />
-              </radialGradient>
-              <radialGradient id="halo" cx=".5" cy=".5" r=".5">
-                <stop offset="0" stop-color="#B6EBFF" stop-opacity=".35" />
-                <stop offset="1" stop-color="#B6EBFF" stop-opacity="0" />
-              </radialGradient>
-            </defs>
-
-            <circle cx="200" cy="210" r="190" fill="url(#halo)" />
-            <circle cx="200" cy="210" r="170" fill="none" stroke="#FFD4E6" stroke-opacity=".15" stroke-dasharray="3 9" />
-
-            <!-- Satellite en orbite -->
-            <g class="orbit">
-              <g transform="translate(200 40)">
-                <rect x="-16" y="-4" width="10" height="8" rx="1" fill="#B6EBFF" />
-                <rect x="6" y="-4" width="10" height="8" rx="1" fill="#B6EBFF" />
-                <circle r="6" fill="#FFE884" />
-              </g>
-            </g>
-
-            <!-- Vapeur = aurore -->
-            <g class="steam" fill="none" stroke-linecap="round" stroke-width="7">
-              <path d="M165 165c-18-22 18-36 0-62s14-38 6-58" stroke="#B6EBFF" />
-              <path d="M200 160c-18-24 18-38 0-66s14-40 4-62" stroke="#FFD4E6" />
-              <path d="M235 165c-18-22 18-36 0-62s14-38 6-58" stroke="#FFE884" />
-            </g>
-
-            <!-- Soucoupe / anneau planétaire -->
-            <ellipse cx="200" cy="322" rx="150" ry="26" fill="#011627" stroke="#FFE884" stroke-width="4" />
-            <ellipse cx="200" cy="318" rx="110" ry="14" fill="#FFE884" opacity=".15" />
-
-            <!-- Anse -->
-            <path d="M282 215h18a38 38 0 0 1 0 76h-22" fill="none" stroke="url(#mug)" stroke-width="20" stroke-linecap="round" />
-            <!-- Corps de la tasse -->
-            <path d="M108 190h184v62a82 82 0 0 1-82 82h-20a82 82 0 0 1-82-82z" fill="url(#mug)" />
-            <!-- Boisson + latte art étoile -->
-            <ellipse cx="200" cy="190" rx="92" ry="20" fill="url(#latte)" />
-            <path d="M200 178l3.5 7 7.5 1-5.5 5 1.5 7.5-7-3.8-7 3.8 1.5-7.5-5.5-5 7.5-1z" fill="#741523" opacity=".7" />
-
-            <!-- Petit visage "mimi" -->
-            <circle cx="172" cy="260" r="6" fill="#011627" />
-            <circle cx="228" cy="260" r="6" fill="#011627" />
-            <path d="M190 276q10 9 20 0" fill="none" stroke="#011627" stroke-width="4" stroke-linecap="round" />
-            <ellipse cx="160" cy="276" rx="9" ry="5" fill="#FFD4E6" opacity=".45" />
-            <ellipse cx="240" cy="276" rx="9" ry="5" fill="#FFD4E6" opacity=".45" />
-
-            <!-- Étoiles -->
-            <g fill="#FFE884">
-              <path class="twinkle" style="transform-origin:62px 120px" d="M62 108l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" />
-              <path class="twinkle" style="transform-origin:345px 150px;animation-delay:1s" d="M345 141l2 7 7 2-7 2-2 7-2-7-7-2 7-2z" />
-              <circle class="twinkle" style="animation-delay:.5s" cx="320" cy="80" r="3" />
-              <circle class="twinkle" style="animation-delay:1.6s" cx="90" cy="300" r="2.5" />
-            </g>
-          </svg>
+        <!-- Illustration de la tasse -->
+        <div id="hero-art" class="hero-art hidden md:block relative mx-auto w-full max-w-[300px] sm:max-w-[380px] lg:max-w-[420px]" aria-hidden="true">
+          <div class="hero-halo"></div>
+          <div class="hero-ring"></div>
+          <div class="hero-float">
+            <div class="hero-stack">
+              <img src="assets/img/hero-tasse.webp" alt="" class="hero-cup" width="541" height="714" />
+              <img src="assets/img/hero-tasse.webp" alt="" class="hero-steam" width="541" height="714" />
+            </div>
+          </div>
+          <span class="spark" style="top:12%;left:4%"></span>
+          <span class="spark" style="top:38%;right:-2%;animation-delay:1.1s"></span>
+          <span class="spark spark-sm" style="bottom:14%;left:10%;animation-delay:.6s"></span>
+          <span class="spark spark-sm" style="top:4%;right:22%;animation-delay:1.8s"></span>
         </div>
       </div>
 
@@ -200,43 +137,115 @@
       </a>
     </section>
 
-    <!-- =================== MISSION =================== -->
+    <!-- Mission -->
     <section id="mission" class="relative py-24 md:py-32">
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <div class="max-w-2xl reveal">
           <p class="text-sm uppercase tracking-[.25em] text-ciel mb-3">La mission</p>
-          <h2 class="text-4xl md:text-5xl font-bold text-rose">Capturer la lumière<br class="hidden sm:block" /> des aurores, depuis l'orbite.</h2>
+          <h2 class="text-4xl md:text-5xl font-bold text-rose">Direction Kepler-452c,<br class="hidden sm:block" /> à 1&nbsp;400 années-lumière</h2>
           <p class="mt-5 text-lg text-rose/75">
-            AURORA est une mission d'observation qui étudie les aurores polaires depuis l'espace pour mieux comprendre
-            l'interaction entre le vent solaire et notre atmosphère. Trois grandes phases, une seule promesse&nbsp;:
-            vous faire vivre chaque instant.
+            Kepler-452c est une planète rocheuse, dans la zone habitable de son étoile. Le Programme AURORA
+            a un seul objectif&nbsp;: y envoyer des humains. Trente ans d'histoire, jusqu'à aujourd'hui.
           </p>
         </div>
 
-        <ol class="mt-14 grid md:grid-cols-3 gap-6">
-          <li class="reveal relative rounded-3xl menu-card p-7 hover:-translate-y-1 transition-transform">
-            <span class="text-6xl font-bold text-etoile/90">01</span>
-            <h3 class="mt-4 text-2xl font-bold text-rose">Décollage</h3>
-            <p class="mt-2 text-rose/70">Le lanceur quitte la Terre et place l'équipage sur une orbite polaire, au plus près des aurores.</p>
-            <span class="mt-5 inline-block rounded-full bg-ciel/10 text-ciel text-xs px-3 py-1">Phase terminée</span>
+        <ol class="mt-14 grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <li class="reveal relative rounded-3xl menu-card p-6">
+            <span class="text-4xl font-bold text-etoile/90">2047</span>
+            <h3 class="mt-3 text-xl font-bold text-rose">La détection</h3>
+            <p class="mt-2 text-sm text-rose/70">Des télescopes repèrent des signatures atmosphériques inhabituelles sur Kepler-452c.</p>
           </li>
-          <li class="reveal relative rounded-3xl menu-card p-7 hover:-translate-y-1 transition-transform md:translate-y-6" style="transition-delay:.1s">
-            <span class="text-6xl font-bold text-etoile/90">02</span>
-            <h3 class="mt-4 text-2xl font-bold text-rose">Observation</h3>
-            <p class="mt-2 text-rose/70">Caméras et capteurs scrutent les rideaux de lumière verte et rose qui dansent au-dessus des pôles.</p>
-            <span class="mt-5 inline-flex items-center gap-2 rounded-full bg-etoile text-nuit font-bold text-xs px-3 py-1"><span class="w-1.5 h-1.5 rounded-full bg-bordeaux animate-pulse"></span>En cours</span>
+          <li class="reveal relative rounded-3xl menu-card p-6" style="transition-delay:0.08s">
+            <span class="text-4xl font-bold text-etoile/90">2058</span>
+            <h3 class="mt-3 text-xl font-bold text-rose">Le programme</h3>
+            <p class="mt-2 text-sm text-rose/70">L'Agence Spatiale Internationale lance AURORA : le premier vaisseau interstellaire habité.</p>
           </li>
-          <li class="reveal relative rounded-3xl menu-card p-7 hover:-translate-y-1 transition-transform" style="transition-delay:.2s">
-            <span class="text-6xl font-bold text-etoile/90">03</span>
-            <h3 class="mt-4 text-2xl font-bold text-rose">Retour</h3>
-            <p class="mt-2 text-rose/70">Les données reviennent sur Terre pour être analysées et partagées avec le grand public.</p>
-            <span class="mt-5 inline-block rounded-full bg-rose/10 text-rose/80 text-xs px-3 py-1">À venir</span>
+          <li class="reveal relative rounded-3xl menu-card p-6" style="transition-delay:0.16s">
+            <span class="text-4xl font-bold text-etoile/90">2071</span>
+            <h3 class="mt-3 text-xl font-bold text-rose">Le vaisseau</h3>
+            <p class="mt-2 text-sm text-rose/70">L'Odyssey IV sort de 13 ans de chantier en orbite. 340 mètres, gravité artificielle.</p>
+          </li>
+          <li class="reveal relative rounded-3xl menu-card p-6" style="transition-delay:0.24s">
+            <span class="text-4xl font-bold text-etoile/90">2077</span>
+            <h3 class="mt-3 text-xl font-bold text-rose">Le lancement</h3>
+            <p class="mt-2 text-sm text-rose/70">Six astronautes quittent l'orbite terrestre devant 8 milliards de témoins.</p>
+          </li>
+          <li class="reveal relative rounded-3xl p-6 bg-etoile text-nuit" style="transition-delay:0.32s">
+            <span class="text-4xl font-bold text-bordeaux">2079</span>
+            <h3 class="mt-3 text-xl font-bold">L'arrivée</h3>
+            <p class="mt-2 text-sm text-nuit/75">L'Odyssey IV est en orbite. Les premières images de la surface sont imminentes.</p>
+            <span class="mt-4 inline-flex items-center gap-2 rounded-full bg-nuit text-etoile font-bold text-xs px-3 py-1"><span class="w-1.5 h-1.5 rounded-full bg-etoile animate-pulse"></span>Maintenant</span>
           </li>
         </ol>
       </div>
     </section>
 
-    <!-- =================== À PROPOS =================== -->
+    <!-- Équipage de l'Odyssey IV -->
+    <section id="equipage" class="relative pb-24 md:pb-32">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="reveal flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p class="text-sm uppercase tracking-[.25em] text-ciel mb-3">À bord de l'Odyssey IV</p>
+            <h2 class="text-3xl md:text-4xl font-bold text-rose">Six astronautes,<br class="sm:hidden" /> sur 12&nbsp;000 candidats</h2>
+          </div>
+          <p class="text-rose/70 max-w-sm">Cinq ans d'entraînement avant le départ. Ce sont eux qui nous envoient les transmissions.</p>
+        </div>
+
+        <ul class="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          <li class="reveal rounded-3xl menu-card p-6 flex gap-4 items-start">
+            <span class="shrink-0 w-14 h-14 rounded-full border-2 border-ciel/40 text-ciel grid place-items-center font-bold">ER</span>
+            <div>
+              <h3 class="font-bold text-rose text-lg leading-tight">Cdt. E. Ripley</h3>
+              <p class="text-sm text-etoile">Commandante de mission</p>
+              <p class="mt-2 text-sm text-rose/70">20 ans d'expérience. A déjà dirigé 3 missions orbitales.</p>
+            </div>
+          </li>
+          <li class="reveal rounded-3xl menu-card p-6 flex gap-4 items-start" style="transition-delay:0.08s">
+            <span class="shrink-0 w-14 h-14 rounded-full border-2 border-ciel/40 text-ciel grid place-items-center font-bold">SP</span>
+            <div>
+              <h3 class="font-bold text-rose text-lg leading-tight">Dr. S. Patel</h3>
+              <p class="text-sm text-etoile">Chef scientifique</p>
+              <p class="mt-2 text-sm text-rose/70">Astrophysicien, spécialiste des exoplanètes.</p>
+            </div>
+          </li>
+          <li class="reveal rounded-3xl menu-card p-6 flex gap-4 items-start" style="transition-delay:0.16s">
+            <span class="shrink-0 w-14 h-14 rounded-full border-2 border-ciel/40 text-ciel grid place-items-center font-bold">AL</span>
+            <div>
+              <h3 class="font-bold text-rose text-lg leading-tight">Lt. A. Laurent</h3>
+              <p class="text-sm text-etoile">Pilote EVA</p>
+              <p class="mt-2 text-sm text-rose/70">Expert des sorties extravéhiculaires et de l'exploration de terrain.</p>
+            </div>
+          </li>
+          <li class="reveal rounded-3xl menu-card p-6 flex gap-4 items-start">
+            <span class="shrink-0 w-14 h-14 rounded-full border-2 border-ciel/40 text-ciel grid place-items-center font-bold">TW</span>
+            <div>
+              <h3 class="font-bold text-rose text-lg leading-tight">Spc. T. Wong</h3>
+              <p class="text-sm text-etoile">Ingénieure de bord</p>
+              <p class="mt-2 text-sm text-rose/70">Responsable des systèmes et des réparations.</p>
+            </div>
+          </li>
+          <li class="reveal rounded-3xl menu-card p-6 flex gap-4 items-start" style="transition-delay:0.08s">
+            <span class="shrink-0 w-14 h-14 rounded-full border-2 border-ciel/40 text-ciel grid place-items-center font-bold">ES</span>
+            <div>
+              <h3 class="font-bold text-rose text-lg leading-tight">Dr. E. Silva</h3>
+              <p class="text-sm text-etoile">Médecin de bord</p>
+              <p class="mt-2 text-sm text-rose/70">Spécialiste de la médecine spatiale longue durée.</p>
+            </div>
+          </li>
+          <li class="reveal rounded-3xl menu-card p-6 flex gap-4 items-start" style="transition-delay:0.16s">
+            <span class="shrink-0 w-14 h-14 rounded-full border-2 border-ciel/40 text-ciel grid place-items-center font-bold">ND</span>
+            <div>
+              <h3 class="font-bold text-rose text-lg leading-tight">Spc. N. Davis</h3>
+              <p class="text-sm text-etoile">Officier communications</p>
+              <p class="mt-2 text-sm text-rose/70">Fait le lien entre l'Odyssey IV et la Terre.</p>
+              <span class="mt-3 inline-block rounded-full bg-ciel/10 text-ciel text-xs px-3 py-1">Notre contact direct</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- À propos -->
     <section id="apropos" class="relative">
       <svg class="wave-top text-bordeaux" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
         <path fill="currentColor" d="M0 40c120-30 240-30 360 0s240 30 360 0 240-30 360 0 240 30 360 0v40H0z" />
@@ -245,61 +254,61 @@
         <div class="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-5 gap-12 items-start">
           <div class="lg:col-span-3 reveal">
             <p class="text-sm uppercase tracking-[.25em] text-etoile mb-3">À propos</p>
-            <h2 class="text-4xl md:text-5xl font-bold text-rose">Les Mimi's, le petit café<br class="hidden sm:block" /> au bord de l'espace.</h2>
+            <h2 class="text-4xl md:text-5xl font-bold text-rose">Les Mimi's, entre<br class="hidden sm:block" /> l'Odyssey IV et vous</h2>
             <p class="mt-6 text-lg text-rose/85">
-              Nous sommes la cellule de communication du <strong class="text-etoile font-bold">CCA</strong>.
-              Notre mission&nbsp;: traduire la complexité d'AURORA en histoires simples, chaleureuses et accessibles à toutes et à tous.
+              On est une cellule de communication du <strong class="text-etoile font-bold">Centre de Contrôle Aurora</strong>.
+              Pendant 32 heures, on reçoit les transmissions de l'Odyssey IV en temps réel, et on en fait des
+              communiqués, des visuels, des vidéos et des sites pour le grand public.
             </p>
             <p class="mt-4 text-lg text-rose/85">
-              Comme un bon matcha, l'information se prépare avec patience&nbsp;: on vérifie, on infuse, on dose,
-              puis on vous la sert au bon moment, sur les bons canaux. Rigueur scientifique côté cuisine,
-              douceur et curiosité côté comptoir.
+              Chaque transmission est vérifiée, reformulée sans jargon,
+              puis publiée là où vous êtes.
             </p>
 
             <ul class="mt-10 grid sm:grid-cols-3 gap-4">
               <li class="rounded-2xl bg-nuit/30 p-5">
-                <span class="text-3xl" aria-hidden="true">☕</span>
+                <svg class="w-9 h-9 text-etoile" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8a3 3 0 0 1 3-3h16a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H13l-6 5v-5H8a3 3 0 0 1-3-3z"/><path d="M11 12h10M11 16h6"/></svg>
                 <h3 class="mt-2 font-bold text-rose">Chaleureux</h3>
-                <p class="text-sm text-rose/70 mt-1">Un ton humain, jamais froid comme le vide spatial.</p>
+                <p class="text-sm text-rose/70 mt-1">On parle comme on parlerait à un pote.</p>
               </li>
               <li class="rounded-2xl bg-nuit/30 p-5">
-                <span class="text-3xl" aria-hidden="true">🔭</span>
+                <svg class="w-9 h-9 text-etoile" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17l18-8 2 5-18 8z"/><path d="M14 19l-3 9M16 18l4 10"/><circle cx="26" cy="7" r="1.5"/></svg>
                 <h3 class="mt-2 font-bold text-rose">Rigoureux</h3>
-                <p class="text-sm text-rose/70 mt-1">Chaque info est vérifiée avec les équipes de la mission.</p>
+                <p class="text-sm text-rose/70 mt-1">On ne publie rien sans l'avoir vérifié.</p>
               </li>
               <li class="rounded-2xl bg-nuit/30 p-5">
-                <span class="text-3xl" aria-hidden="true">✨</span>
+                <svg class="w-9 h-9 text-etoile" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M14 4l2.4 7.6L24 14l-7.6 2.4L14 24l-2.4-7.6L4 14l7.6-2.4z"/><path d="M25 20l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></svg>
                 <h3 class="mt-2 font-bold text-rose">Immersif</h3>
-                <p class="text-sm text-rose/70 mt-1">Vous embarquez avec l'équipage, au plus près de l'action.</p>
+                <p class="text-sm text-rose/70 mt-1">Coulisses, images, transmissions, vous êtes à bord.</p>
               </li>
             </ul>
           </div>
 
-          <!-- Le menu de la cellule -->
+          <!-- Ce que produit la cellule -->
           <aside class="lg:col-span-2 reveal rounded-[2rem] bg-nuit p-7 sm:p-8 shadow-2xl shadow-nuit/50 rotate-0 lg:rotate-2" style="transition-delay:.15s" aria-labelledby="menu-title">
             <div class="flex items-center justify-between">
-              <h3 id="menu-title" class="text-2xl font-bold text-etoile">La carte du jour</h3>
+              <h3 id="menu-title" class="text-2xl font-bold text-etoile">Ce qu'on produit</h3>
               <span class="text-xs uppercase tracking-widest text-ciel/70">Nos formats</span>
             </div>
             <ul class="mt-6 space-y-5">
               <li>
-                <div class="flex items-end"><span class="font-bold text-rose">Espresso orbital</span><span class="menu-dots"></span><span class="text-ciel text-sm">quotidien</span></div>
-                <p class="text-sm text-rose/60 mt-1">Le point d'actu express de la mission.</p>
+                <div class="flex items-end"><span class="font-bold text-rose">Communiqués</span><span class="menu-dots"></span><span class="text-ciel text-sm font-medium">COMM</span></div>
+                <p class="text-sm text-rose/60 mt-1">Communiqués de presse et déclarations officielles.</p>
               </li>
               <li>
-                <div class="flex items-end"><span class="font-bold text-rose">Matcha nébuleuse</span><span class="menu-dots"></span><span class="text-ciel text-sm">hebdo</span></div>
-                <p class="text-sm text-rose/60 mt-1">Une vidéo immersive à bord d'AURORA.</p>
+                <div class="flex items-end"><span class="font-bold text-rose">Visuels</span><span class="menu-dots"></span><span class="text-ciel text-sm font-medium">CREA</span></div>
+                <p class="text-sm text-rose/60 mt-1">Visuels, infographies et représentations artistiques.</p>
               </li>
               <li>
-                <div class="flex items-end"><span class="font-bold text-rose">Latte aurore</span><span class="menu-dots"></span><span class="text-ciel text-sm">live</span></div>
-                <p class="text-sm text-rose/60 mt-1">Les plus belles images d'aurores, en direct.</p>
+                <div class="flex items-end"><span class="font-bold text-rose">Vidéos</span><span class="menu-dots"></span><span class="text-ciel text-sm font-medium">MULTI</span></div>
+                <p class="text-sm text-rose/60 mt-1">Capsules vidéo et transmissions de l'équipage.</p>
               </li>
               <li>
-                <div class="flex items-end"><span class="font-bold text-rose">Cookie comète</span><span class="menu-dots"></span><span class="text-ciel text-sm">bonus</span></div>
-                <p class="text-sm text-rose/60 mt-1">Fun facts et coulisses de l'équipage.</p>
+                <div class="flex items-end"><span class="font-bold text-rose">Sites web</span><span class="menu-dots"></span><span class="text-ciel text-sm font-medium">DEV</span></div>
+                <p class="text-sm text-rose/60 mt-1">Sites web, galeries photo et tableaux de bord.</p>
               </li>
             </ul>
-            <p class="mt-8 text-xs text-rose/40 text-center">Servi chaud, partout dans la galaxie.</p>
+            <p class="mt-8 text-xs text-rose/40 text-center">Une nouvelle transmission toutes les 2 à 3 heures.</p>
           </aside>
         </div>
 
@@ -307,32 +316,48 @@
         <div id="equipe" class="max-w-6xl mx-auto px-4 sm:px-6 mt-24">
           <div class="reveal flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <p class="text-sm uppercase tracking-[.25em] text-etoile mb-3">L'équipage</p>
-              <h2 class="text-3xl md:text-4xl font-bold text-rose">Les baristas de la mission</h2>
+              <p class="text-sm uppercase tracking-[.25em] text-etoile mb-3">Notre équipe</p>
+              <h2 class="text-3xl md:text-4xl font-bold text-rose">Les sept de la cellule</h2>
             </div>
-            <p class="text-rose/70 max-w-sm">Quatre profils complémentaires, une même passion pour les étoiles (et la caféine).</p>
+            <p class="text-rose/70 max-w-sm">Sept étudiants, 32 heures pour raconter la mission.</p>
           </div>
 
-          <ul class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            <li class="reveal group rounded-3xl bg-nuit/30 p-5 sm:p-6 text-center hover:bg-nuit/50 transition-colors">
-              <div class="mx-auto w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-rose text-bordeaux grid place-items-center text-3xl font-bold ring-4 ring-etoile/0 group-hover:ring-etoile transition">M1</div>
-              <h3 class="mt-4 font-bold text-rose">Prénom Nom</h3>
+          <!-- Équipage : dupliquer un <li> pour ajouter une personne -->
+          <ul class="mt-10 flex flex-wrap justify-center gap-4 sm:gap-6">
+            <li class="reveal group w-[calc(50%-0.5rem)] sm:w-[calc(50%-0.75rem)] md:w-[calc(33.333%-1rem)] lg:w-[calc(25%-1.125rem)] rounded-3xl bg-nuit/30 p-5 sm:p-6 text-center hover:bg-nuit/50 transition-colors">
+              <div class="mx-auto w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-rose text-bordeaux grid place-items-center text-3xl font-bold ring-4 ring-etoile/0 group-hover:ring-etoile transition">YT</div>
+              <h3 class="mt-4 font-bold text-rose">Yanis Taombe</h3>
               <p class="text-sm text-ciel">Cheffe de projet</p>
             </li>
-            <li class="reveal group rounded-3xl bg-nuit/30 p-5 sm:p-6 text-center hover:bg-nuit/50 transition-colors" style="transition-delay:.08s">
-              <div class="mx-auto w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-ciel text-nuit grid place-items-center text-3xl font-bold ring-4 ring-etoile/0 group-hover:ring-etoile transition">M2</div>
-              <h3 class="mt-4 font-bold text-rose">Prénom Nom</h3>
+            <li class="reveal group w-[calc(50%-0.5rem)] sm:w-[calc(50%-0.75rem)] md:w-[calc(33.333%-1rem)] lg:w-[calc(25%-1.125rem)] rounded-3xl bg-nuit/30 p-5 sm:p-6 text-center hover:bg-nuit/50 transition-colors" style="transition-delay:0.08s">
+              <div class="mx-auto w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-ciel text-nuit grid place-items-center text-3xl font-bold ring-4 ring-etoile/0 group-hover:ring-etoile transition">YR</div>
+              <h3 class="mt-4 font-bold text-rose">Yassine Rgana El Hami</h3>
               <p class="text-sm text-ciel">Direction artistique</p>
             </li>
-            <li class="reveal group rounded-3xl bg-nuit/30 p-5 sm:p-6 text-center hover:bg-nuit/50 transition-colors" style="transition-delay:.16s">
-              <div class="mx-auto w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-etoile text-nuit grid place-items-center text-3xl font-bold ring-4 ring-rose/0 group-hover:ring-rose transition">M3</div>
-              <h3 class="mt-4 font-bold text-rose">Prénom Nom</h3>
+            <li class="reveal group w-[calc(50%-0.5rem)] sm:w-[calc(50%-0.75rem)] md:w-[calc(33.333%-1rem)] lg:w-[calc(25%-1.125rem)] rounded-3xl bg-nuit/30 p-5 sm:p-6 text-center hover:bg-nuit/50 transition-colors" style="transition-delay:0.16s">
+              <div class="mx-auto w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-etoile text-nuit grid place-items-center text-3xl font-bold ring-4 ring-rose/0 group-hover:ring-rose transition">JR</div>
+              <h3 class="mt-4 font-bold text-rose">Julianne Rogam</h3>
               <p class="text-sm text-ciel">Rédaction &amp; réseaux</p>
             </li>
-            <li class="reveal group rounded-3xl bg-nuit/30 p-5 sm:p-6 text-center hover:bg-nuit/50 transition-colors" style="transition-delay:.24s">
-              <div class="mx-auto w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-nuit text-rose border-2 border-rose/30 grid place-items-center text-3xl font-bold ring-4 ring-etoile/0 group-hover:ring-etoile transition">M4</div>
-              <h3 class="mt-4 font-bold text-rose">Prénom Nom</h3>
+            <li class="reveal group w-[calc(50%-0.5rem)] sm:w-[calc(50%-0.75rem)] md:w-[calc(33.333%-1rem)] lg:w-[calc(25%-1.125rem)] rounded-3xl bg-nuit/30 p-5 sm:p-6 text-center hover:bg-nuit/50 transition-colors" style="transition-delay:0.24s">
+              <div class="mx-auto w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-nuit text-rose border-2 border-rose/30 grid place-items-center text-3xl font-bold ring-4 ring-etoile/0 group-hover:ring-etoile transition">A</div>
+              <h3 class="mt-4 font-bold text-rose">Anis</h3>
               <p class="text-sm text-ciel">Vidéo &amp; motion</p>
+            </li>
+            <li class="reveal group w-[calc(50%-0.5rem)] sm:w-[calc(50%-0.75rem)] md:w-[calc(33.333%-1rem)] lg:w-[calc(25%-1.125rem)] rounded-3xl bg-nuit/30 p-5 sm:p-6 text-center hover:bg-nuit/50 transition-colors">
+              <div class="mx-auto w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-rose text-bordeaux grid place-items-center text-3xl font-bold ring-4 ring-etoile/0 group-hover:ring-etoile transition">LS</div>
+              <h3 class="mt-4 font-bold text-rose">Loana Sim</h3>
+              <p class="text-sm text-ciel">Graphisme &amp; illustration</p>
+            </li>
+            <li class="reveal group w-[calc(50%-0.5rem)] sm:w-[calc(50%-0.75rem)] md:w-[calc(33.333%-1rem)] lg:w-[calc(25%-1.125rem)] rounded-3xl bg-nuit/30 p-5 sm:p-6 text-center hover:bg-nuit/50 transition-colors" style="transition-delay:0.08s">
+              <div class="mx-auto w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-ciel text-nuit grid place-items-center text-3xl font-bold ring-4 ring-etoile/0 group-hover:ring-etoile transition">BN</div>
+              <h3 class="mt-4 font-bold text-rose">Baptiste Nogueras</h3>
+              <p class="text-sm text-ciel">Photo</p>
+            </li>
+            <li class="reveal group w-[calc(50%-0.5rem)] sm:w-[calc(50%-0.75rem)] md:w-[calc(33.333%-1rem)] lg:w-[calc(25%-1.125rem)] rounded-3xl bg-nuit/30 p-5 sm:p-6 text-center hover:bg-nuit/50 transition-colors" style="transition-delay:0.16s">
+              <div class="mx-auto w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-etoile text-nuit grid place-items-center text-3xl font-bold ring-4 ring-rose/0 group-hover:ring-rose transition">JT</div>
+              <h3 class="mt-4 font-bold text-rose">Jordan TCHA</h3>
+              <p class="text-sm text-ciel">Intégration web</p>
             </li>
           </ul>
         </div>
@@ -342,11 +367,11 @@
       </svg>
     </section>
 
-    <!-- =================== CTA =================== -->
+    <!-- Cta -->
     <section id="contact" class="py-24 md:py-32">
       <div class="max-w-3xl mx-auto px-4 sm:px-6 text-center reveal">
-        <h2 class="text-4xl md:text-5xl font-bold text-rose">Prenez place,<br /> le décollage est servi.</h2>
-        <p class="mt-5 text-lg text-rose/75">Suivez la mission AURORA au quotidien sur nos réseaux et ne manquez aucune aurore.</p>
+        <h2 class="text-4xl md:text-5xl font-bold text-rose">Restez<br /> en ligne</h2>
+        <p class="mt-5 text-lg text-rose/75">Les transmissions de l'Odyssey IV arrivent toutes les 2 à 3 heures. Pour ne rien rater, c'est sur nos réseaux.</p>
         <div class="mt-8 flex flex-wrap justify-center gap-3">
           <a href="#" class="rounded-full bg-etoile text-nuit px-6 py-3 font-bold hover:bg-rose transition-colors">Instagram</a>
           <a href="#" class="rounded-full border border-rose/30 px-6 py-3 font-medium hover:border-etoile hover:text-etoile transition-colors">TikTok</a>
@@ -357,19 +382,19 @@
     </section>
   </main>
 
-  <!-- =================== FOOTER =================== -->
+  <!-- Footer -->
   <footer class="relative z-10 border-t border-rose/10 bg-nuit/80 backdrop-blur">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid gap-10 md:grid-cols-3">
       <div>
         <p class="text-xl font-bold text-rose">Les Mimi's</p>
-        <p class="mt-2 text-sm text-rose/60">Cellule de communication du CCA, au service de la mission AURORA.</p>
+        <p class="mt-2 text-sm text-rose/60">Cellule de communication du Centre de Contrôle Aurora (CCA), au service de la mission AURORA.</p>
       </div>
       <nav aria-label="Navigation du pied de page">
         <p class="text-xs uppercase tracking-widest text-ciel/70 mb-3">Navigation</p>
         <ul class="space-y-2 text-sm">
           <li><a href="#mission" class="text-rose/80 hover:text-etoile">Mission AURORA</a></li>
-          <li><a href="#apropos" class="text-rose/80 hover:text-etoile">À propos</a></li>
-          <li><a href="#equipe" class="text-rose/80 hover:text-etoile">L'équipage</a></li>
+          <li><a href="#equipage" class="text-rose/80 hover:text-etoile">L'équipage</a></li>
+          <li><a href="#apropos" class="text-rose/80 hover:text-etoile">La cellule</a></li>
         </ul>
       </nav>
       <div>
@@ -385,7 +410,7 @@
     <div class="border-t border-rose/10">
       <p class="max-w-6xl mx-auto px-4 sm:px-6 py-5 text-xs text-rose/50 flex flex-col sm:flex-row gap-2 justify-between">
         <span>© <span id="year">2026</span> Les Mimi's · CCA. Tous droits réservés.</span>
-        <span>Infusé avec ♥ sous les étoiles.</span>
+        <span>Fait par les Mimi's, depuis le CCA.</span>
       </p>
     </div>
   </footer>

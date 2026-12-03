@@ -1,4 +1,4 @@
-// Les Mimi's — interactions de la page d'accueil
+// Les Mimi's - interactions de la page d'accueil
 (() => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -91,24 +91,31 @@
     reveals.forEach((el) => el.classList.add('visible'));
   }
 
+  /* ---------- Parallaxe de la tasse (souris, desktop seulement) ---------- */
+  const art = document.getElementById('hero-art');
+  if (art && !reduceMotion && window.matchMedia('(pointer: fine)').matches) {
+    window.addEventListener('mousemove', (e) => {
+      const x = (e.clientX / window.innerWidth - 0.5) * 18;
+      const y = (e.clientY / window.innerHeight - 0.5) * 12;
+      art.style.setProperty('--px', x.toFixed(1) + 'px');
+      art.style.setProperty('--py', y.toFixed(1) + 'px');
+    });
+  }
+
   /* ---------- Compteurs du héro ---------- */
   document.querySelectorAll('[data-count]').forEach((el) => {
     const target = Number(el.dataset.count);
-    if (reduceMotion) { el.textContent = target; return; }
+    const fmt = (n) => n.toLocaleString('fr-FR');
+    if (reduceMotion) { el.textContent = fmt(target); return; }
     const start = performance.now();
     const duration = 1600;
     const tick = (now) => {
       const p = Math.min((now - start) / duration, 1);
-      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+      el.textContent = fmt(Math.round(target * (1 - Math.pow(1 - p, 3))));
       if (p < 1) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
   });
-
-  /* ---------- Jour de mission (lancement fictif : 1er nov. 2026) ---------- */
-  const LAUNCH = new Date('2026-11-01T00:00:00');
-  const day = Math.max(1, Math.floor((Date.now() - LAUNCH) / 86400000) + 1);
-  document.getElementById('mission-day').textContent = 'Jour ' + String(day).padStart(3, '0');
 
   document.getElementById('year').textContent = new Date().getFullYear();
 })();
