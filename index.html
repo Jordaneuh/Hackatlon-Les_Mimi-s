@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Les Mimi's — Cellule de communication du CCA · Mission AURORA</title>
+  <meta name="description" content="Les Mimi's, cellule de communication du CCA : suivez la mission AURORA en direct, infusée comme un bon café sous les étoiles." />
+  <meta name="theme-color" content="#011627" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23011627'/%3E%3Cpath d='M8 13h13v6a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z' fill='%23741523'/%3E%3Cellipse cx='14.5' cy='13' rx='6.5' ry='1.6' fill='%23FFD4E6'/%3E%3Cpath d='M21 15h1.5a2.5 2.5 0 0 1 0 5H21' stroke='%23741523' stroke-width='1.8' fill='none'/%3E%3Ccircle cx='24' cy='7' r='1.6' fill='%23FFE884'/%3E%3C/svg%3E" />
+
+  <link rel="preload" href="assets/fonts/Pally-Variable.woff2" as="font" type="font/woff2" crossorigin />
+
+  <!-- Tailwind CSS (CDN) -->
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bordeaux: '#741523',
+            rose: '#FFD4E6',
+            nuit: '#011627',
+            ciel: '#B6EBFF',
+            etoile: '#FFE884',
+          },
+          fontFamily: { pally: ['Pally', 'system-ui', 'sans-serif'] },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body class="grain font-pally">
+  <canvas id="stars" aria-hidden="true"></canvas>
+
+  <a href="#mission" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:bg-etoile focus:text-nuit focus:px-4 focus:py-2 focus:rounded-full">Aller au contenu</a>
+
+  <!-- =================== HEADER =================== -->
+  <header id="header" class="fixed top-0 inset-x-0 z-50 transition-all duration-300">
+    <nav class="max-w-6xl mx-auto px-4 sm:px-6 h-16 md:h-20 flex items-center justify-between" aria-label="Navigation principale">
+      <a href="#accueil" class="flex items-center gap-3 group">
+        <!-- Logo : tasse-planète -->
+        <svg class="w-10 h-10 transition-transform duration-500 group-hover:-rotate-12" viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="19" fill="#741523" />
+          <path d="M11 17h15v6a7 7 0 0 1-7 7h-1a7 7 0 0 1-7-7z" fill="#FFD4E6" />
+          <ellipse cx="18.5" cy="17" rx="7.5" ry="1.8" fill="#011627" opacity=".35" />
+          <path d="M26 19h1.6a3 3 0 0 1 0 6H26" stroke="#FFD4E6" stroke-width="2" fill="none" stroke-linecap="round" />
+          <ellipse cx="20" cy="30.5" rx="13" ry="2.4" fill="none" stroke="#FFE884" stroke-width="1.6" />
+          <circle cx="30" cy="9" r="1.8" fill="#FFE884" />
+          <path d="M16 13c-1-1.5 1-2.5 0-4M20 13c-1-1.5 1-2.5 0-4" stroke="#B6EBFF" stroke-width="1.4" fill="none" stroke-linecap="round" />
+        </svg>
+        <span class="leading-tight">
+          <span class="block text-lg md:text-xl font-bold text-rose">Les Mimi's</span>
+          <span class="block text-[11px] uppercase tracking-[.2em] text-ciel/80">Cellule com · CCA</span>
+        </span>
+      </a>
+
+      <ul class="hidden md:flex items-center gap-8 text-sm font-medium">
+        <li><a href="#mission" class="nav-link hover:text-etoile transition-colors">Mission AURORA</a></li>
+        <li><a href="#apropos" class="nav-link hover:text-etoile transition-colors">À propos</a></li>
+        <li><a href="#equipe" class="nav-link hover:text-etoile transition-colors">L'équipage</a></li>
+        <li><a href="#contact" class="ml-2 inline-flex items-center gap-2 rounded-full bg-etoile text-nuit px-5 py-2.5 font-bold hover:bg-rose transition-colors">Suivre la mission</a></li>
+      </ul>
+
+      <button id="burger" class="md:hidden w-11 h-11 grid place-items-center rounded-full border border-rose/20" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobile-menu">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path class="burger-open" d="M4 7h16M4 12h16M4 17h10" />
+          <path class="burger-close hidden" d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </nav>
+
+    <!-- Menu mobile -->
+    <div id="mobile-menu" class="md:hidden hidden px-4 pb-6 bg-nuit/95 backdrop-blur-lg border-b border-rose/10">
+      <ul class="flex flex-col gap-1 text-lg font-medium">
+        <li><a href="#mission" class="block py-3 border-b border-rose/10">Mission AURORA</a></li>
+        <li><a href="#apropos" class="block py-3 border-b border-rose/10">À propos</a></li>
+        <li><a href="#equipe" class="block py-3 border-b border-rose/10">L'équipage</a></li>
+        <li class="pt-4"><a href="#contact" class="block text-center rounded-full bg-etoile text-nuit px-5 py-3 font-bold">Suivre la mission</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+    <!-- =================== HERO =================== -->
+    <section id="accueil" class="relative min-h-[100svh] flex items-center pt-24 pb-16 overflow-hidden">
+      <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+
+      <div class="relative max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-12 items-center w-full">
+        <div class="text-center lg:text-left">
+          <p class="inline-flex items-center gap-2 rounded-full border border-ciel/30 bg-ciel/5 px-4 py-1.5 text-xs sm:text-sm text-ciel mb-6">
+            <span class="relative flex h-2.5 w-2.5">
+              <span class="absolute inline-flex h-full w-full rounded-full bg-etoile opacity-75 animate-ping"></span>
+              <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-etoile"></span>
+            </span>
+            Transmission en cours · <span id="mission-day">Jour 001</span>
+          </p>
+
+          <h1 class="text-5xl sm:text-6xl lg:text-7xl font-bold leading-[.95] text-rose">
+            Mission<br />
+            <span class="bg-gradient-to-r from-ciel via-rose to-etoile bg-clip-text text-transparent">AURORA</span>
+          </h1>
+
+          <p class="mt-6 text-lg sm:text-xl text-rose/80 max-w-xl mx-auto lg:mx-0">
+            Là-haut, l'équipage d'AURORA explore les lumières du ciel polaire.
+            Ici-bas, on vous sert chaque étape de l'aventure&nbsp;: bien chaude, bien infusée, sous les étoiles.
+          </p>
+
+          <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
+            <a href="#mission" class="rounded-full bg-etoile text-nuit px-7 py-3.5 font-bold hover:bg-rose transition-colors shadow-[0_0_40px_-8px_#FFE884]">Découvrir la mission</a>
+            <a href="#apropos" class="rounded-full border border-rose/30 px-7 py-3.5 font-medium hover:border-etoile hover:text-etoile transition-colors">Qui sont les Mimi's&nbsp;?</a>
+          </div>
+
+          <dl class="mt-12 grid grid-cols-3 gap-4 max-w-md mx-auto lg:mx-0 text-center lg:text-left">
+            <div>
+              <dt class="text-xs uppercase tracking-widest text-ciel/70">Altitude</dt>
+              <dd class="text-2xl sm:text-3xl font-bold text-rose"><span data-count="408">0</span><span class="text-base text-rose/60"> km</span></dd>
+            </div>
+            <div>
+              <dt class="text-xs uppercase tracking-widest text-ciel/70">Équipage</dt>
+              <dd class="text-2xl sm:text-3xl font-bold text-rose"><span data-count="4">0</span><span class="text-base text-rose/60"> astros</span></dd>
+            </div>
+            <div>
+              <dt class="text-xs uppercase tracking-widest text-ciel/70">Orbites</dt>
+              <dd class="text-2xl sm:text-3xl font-bold text-rose"><span data-count="16">0</span><span class="text-base text-rose/60">/jour</span></dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Illustration : la tasse-planète -->
+        <div class="relative mx-auto w-full max-w-[460px] float" aria-hidden="true">
+          <svg viewBox="0 0 400 400" class="w-full h-auto drop-shadow-[0_30px_60px_rgba(116,21,35,.5)]">
+            <defs>
+              <linearGradient id="mug" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#9a2133" />
+                <stop offset="1" stop-color="#741523" />
+              </linearGradient>
+              <radialGradient id="latte" cx=".4" cy=".4" r=".7">
+                <stop offset="0" stop-color="#FFD4E6" />
+                <stop offset="1" stop-color="#f4b6cf" />
+              </radialGradient>
+              <radialGradient id="halo" cx=".5" cy=".5" r=".5">
+                <stop offset="0" stop-color="#B6EBFF" stop-opacity=".35" />
+                <stop offset="1" stop-color="#B6EBFF" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+
+            <circle cx="200" cy="210" r="190" fill="url(#halo)" />
+            <circle cx="200" cy="210" r="170" fill="none" stroke="#FFD4E6" stroke-opacity=".15" stroke-dasharray="3 9" />
+
+            <!-- Satellite en orbite -->
+            <g class="orbit">
+              <g transform="translate(200 40)">
+                <rect x="-16" y="-4" width="10" height="8" rx="1" fill="#B6EBFF" />
+                <rect x="6" y="-4" width="10" height="8" rx="1" fill="#B6EBFF" />
+                <circle r="6" fill="#FFE884" />
+              </g>
+            </g>
+
+            <!-- Vapeur = aurore -->
+            <g class="steam" fill="none" stroke-linecap="round" stroke-width="7">
+              <path d="M165 165c-18-22 18-36 0-62s14-38 6-58" stroke="#B6EBFF" />
+              <path d="M200 160c-18-24 18-38 0-66s14-40 4-62" stroke="#FFD4E6" />
+              <path d="M235 165c-18-22 18-36 0-62s14-38 6-58" stroke="#FFE884" />
+            </g>
+
+            <!-- Soucoupe / anneau planétaire -->
+            <ellipse cx="200" cy="322" rx="150" ry="26" fill="#011627" stroke="#FFE884" stroke-width="4" />
+            <ellipse cx="200" cy="318" rx="110" ry="14" fill="#FFE884" opacity=".15" />
+
+            <!-- Anse -->
+            <path d="M282 215h18a38 38 0 0 1 0 76h-22" fill="none" stroke="url(#mug)" stroke-width="20" stroke-linecap="round" />
+            <!-- Corps de la tasse -->
+            <path d="M108 190h184v62a82 82 0 0 1-82 82h-20a82 82 0 0 1-82-82z" fill="url(#mug)" />
+            <!-- Boisson + latte art étoile -->
+            <ellipse cx="200" cy="190" rx="92" ry="20" fill="url(#latte)" />
+            <path d="M200 178l3.5 7 7.5 1-5.5 5 1.5 7.5-7-3.8-7 3.8 1.5-7.5-5.5-5 7.5-1z" fill="#741523" opacity=".7" />
+
+            <!-- Petit visage "mimi" -->
+            <circle cx="172" cy="260" r="6" fill="#011627" />
+            <circle cx="228" cy="260" r="6" fill="#011627" />
+            <path d="M190 276q10 9 20 0" fill="none" stroke="#011627" stroke-width="4" stroke-linecap="round" />
+            <ellipse cx="160" cy="276" rx="9" ry="5" fill="#FFD4E6" opacity=".45" />
+            <ellipse cx="240" cy="276" rx="9" ry="5" fill="#FFD4E6" opacity=".45" />
+
+            <!-- Étoiles -->
+            <g fill="#FFE884">
+              <path class="twinkle" style="transform-origin:62px 120px" d="M62 108l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" />
+              <path class="twinkle" style="transform-origin:345px 150px;animation-delay:1s" d="M345 141l2 7 7 2-7 2-2 7-2-7-7-2 7-2z" />
+              <circle class="twinkle" style="animation-delay:.5s" cx="320" cy="80" r="3" />
+              <circle class="twinkle" style="animation-delay:1.6s" cx="90" cy="300" r="2.5" />
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <a href="#mission" class="absolute bottom-6 left-1/2 -translate-x-1/2 text-rose/50 hover:text-etoile transition-colors" aria-label="Défiler vers la mission">
+        <svg class="w-7 h-7 animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+      </a>
+    </section>
+
+    <!-- =================== MISSION =================== -->
+    <section id="mission" class="relative py-24 md:py-32">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="max-w-2xl reveal">
+          <p class="text-sm uppercase tracking-[.25em] text-ciel mb-3">La mission</p>
+          <h2 class="text-4xl md:text-5xl font-bold text-rose">Capturer la lumière<br class="hidden sm:block" /> des aurores, depuis l'orbite.</h2>
+          <p class="mt-5 text-lg text-rose/75">
+            AURORA est une mission d'observation qui étudie les aurores polaires depuis l'espace pour mieux comprendre
+            l'interaction entre le vent solaire et notre atmosphère. Trois grandes phases, une seule promesse&nbsp;:
+            vous faire vivre chaque instant.
+          </p>
+        </div>
+
+        <ol class="mt-14 grid md:grid-cols-3 gap-6">
+          <li class="reveal relative rounded-3xl menu-card p-7 hover:-translate-y-1 transition-transform">
+            <span class="text-6xl font-bold text-etoile/90">01</span>
+            <h3 class="mt-4 text-2xl font-bold text-rose">Décollage</h3>
+            <p class="mt-2 text-rose/70">Le lanceur quitte la Terre et place l'équipage sur une orbite polaire, au plus près des aurores.</p>
+            <span class="mt-5 inline-block rounded-full bg-ciel/10 text-ciel text-xs px-3 py-1">Phase terminée</span>
+          </li>
+          <li class="reveal relative rounded-3xl menu-card p-7 hover:-translate-y-1 transition-transform md:translate-y-6" style="transition-delay:.1s">
+            <span class="text-6xl font-bold text-etoile/90">02</span>
+            <h3 class="mt-4 text-2xl font-bold text-rose">Observation</h3>
+            <p class="mt-2 text-rose/70">Caméras et capteurs scrutent les rideaux de lumière verte et rose qui dansent au-dessus des pôles.</p>
+            <span class="mt-5 inline-flex items-center gap-2 rounded-full bg-etoile text-nuit font-bold text-xs px-3 py-1"><span class="w-1.5 h-1.5 rounded-full bg-bordeaux animate-pulse"></span>En cours</span>
+          </li>
+          <li class="reveal relative rounded-3xl menu-card p-7 hover:-translate-y-1 transition-transform" style="transition-delay:.2s">
+            <span class="text-6xl font-bold text-etoile/90">03</span>
+            <h3 class="mt-4 text-2xl font-bold text-rose">Retour</h3>
+            <p class="mt-2 text-rose/70">Les données reviennent sur Terre pour être analysées et partagées avec le grand public.</p>
+            <span class="mt-5 inline-block rounded-full bg-rose/10 text-rose/80 text-xs px-3 py-1">À venir</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- =================== À PROPOS =================== -->
+    <section id="apropos" class="relative">
+      <svg class="wave-top text-bordeaux" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="currentColor" d="M0 40c120-30 240-30 360 0s240 30 360 0 240-30 360 0 240 30 360 0v40H0z" />
+      </svg>
+      <div class="bg-bordeaux py-20 md:py-28">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-5 gap-12 items-start">
+          <div class="lg:col-span-3 reveal">
+            <p class="text-sm uppercase tracking-[.25em] text-etoile mb-3">À propos</p>
+            <h2 class="text-4xl md:text-5xl font-bold text-rose">Les Mimi's, le petit café<br class="hidden sm:block" /> au bord de l'espace.</h2>
+            <p class="mt-6 text-lg text-rose/85">
+              Nous sommes la cellule de communication du <strong class="text-etoile font-bold">CCA</strong>.
+              Notre mission&nbsp;: traduire la complexité d'AURORA en histoires simples, chaleureuses et accessibles à toutes et à tous.
+            </p>
+            <p class="mt-4 text-lg text-rose/85">
+              Comme un bon matcha, l'information se prépare avec patience&nbsp;: on vérifie, on infuse, on dose,
+              puis on vous la sert au bon moment, sur les bons canaux. Rigueur scientifique côté cuisine,
+              douceur et curiosité côté comptoir.
+            </p>
+
+            <ul class="mt-10 grid sm:grid-cols-3 gap-4">
+              <li class="rounded-2xl bg-nuit/30 p-5">
+                <span class="text-3xl" aria-hidden="true">☕</span>
+                <h3 class="mt-2 font-bold text-rose">Chaleureux</h3>
+                <p class="text-sm text-rose/70 mt-1">Un ton humain, jamais froid comme le vide spatial.</p>
+              </li>
+              <li class="rounded-2xl bg-nuit/30 p-5">
+                <span class="text-3xl" aria-hidden="true">🔭</span>
+                <h3 class="mt-2 font-bold text-rose">Rigoureux</h3>
+                <p class="text-sm text-rose/70 mt-1">Chaque info est vérifiée avec les équipes de la mission.</p>
+              </li>
+              <li class="rounded-2xl bg-nuit/30 p-5">
+                <span class="text-3xl" aria-hidden="true">✨</span>
+                <h3 class="mt-2 font-bold text-rose">Immersif</h3>
+                <p class="text-sm text-rose/70 mt-1">Vous embarquez avec l'équipage, au plus près de l'action.</p>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Le menu de la cellule -->
+          <aside class="lg:col-span-2 reveal rounded-[2rem] bg-nuit p-7 sm:p-8 shadow-2xl shadow-nuit/50 rotate-0 lg:rotate-2" style="transition-delay:.15s" aria-labelledby="menu-title">
+            <div class="flex items-center justify-between">
+              <h3 id="menu-title" class="text-2xl font-bold text-etoile">La carte du jour</h3>
+              <span class="text-xs uppercase tracking-widest text-ciel/70">Nos formats</span>
+            </div>
+            <ul class="mt-6 space-y-5">
+              <li>
+                <div class="flex items-end"><span class="font-bold text-rose">Espresso orbital</span><span class="menu-dots"></span><span class="text-ciel text-sm">quotidien</span></div>
+                <p class="text-sm text-rose/60 mt-1">Le point d'actu express de la mission.</p>
+              </li>
+              <li>
+                <div class="flex items-end"><span class="font-bold text-rose">Matcha nébuleuse</span><span class="menu-dots"></span><span class="text-ciel text-sm">hebdo</span></div>
+                <p class="text-sm text-rose/60 mt-1">Une vidéo immersive à bord d'AURORA.</p>
+              </li>
+              <li>
+                <div class="flex items-end"><span class="font-bold text-rose">Latte aurore</span><span class="menu-dots"></span><span class="text-ciel text-sm">live</span></div>
+                <p class="text-sm text-rose/60 mt-1">Les plus belles images d'aurores, en direct.</p>
+              </li>
+              <li>
+                <div class="flex items-end"><span class="font-bold text-rose">Cookie comète</span><span class="menu-dots"></span><span class="text-ciel text-sm">bonus</span></div>
+                <p class="text-sm text-rose/60 mt-1">Fun facts et coulisses de l'équipage.</p>
+              </li>
+            </ul>
+            <p class="mt-8 text-xs text-rose/40 text-center">Servi chaud, partout dans la galaxie.</p>
+          </aside>
+        </div>
+
+        <!-- Équipage de la cellule -->
+        <div id="equipe" class="max-w-6xl mx-auto px-4 sm:px-6 mt-24">
+          <div class="reveal flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <p class="text-sm uppercase tracking-[.25em] text-etoile mb-3">L'équipage</p>
+              <h2 class="text-3xl md:text-4xl font-bold text-rose">Les baristas de la mission</h2>
+            </div>
+            <p class="text-rose/70 max-w-sm">Quatre profils complémentaires, une même passion pour les étoiles (et la caféine).</p>
+          </div>
+
+          <ul class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            <li class="reveal group rounded-3xl bg-nuit/30 p-5 sm:p-6 text-center hover:bg-nuit/50 transition-colors">
+              <div class="mx-auto w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-rose text-bordeaux grid place-items-center text-3xl font-bold ring-4 ring-etoile/0 group-hover:ring-etoile transition">M1</div>
+              <h3 class="mt-4 font-bold text-rose">Prénom Nom</h3>
+              <p class="text-sm text-ciel">Cheffe de projet</p>
+            </li>
+            <li class="reveal group rounded-3xl bg-nuit/30 p-5 sm:p-6 text-center hover:bg-nuit/50 transition-colors" style="transition-delay:.08s">
+              <div class="mx-auto w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-ciel text-nuit grid place-items-center text-3xl font-bold ring-4 ring-etoile/0 group-hover:ring-etoile transition">M2</div>
+              <h3 class="mt-4 font-bold text-rose">Prénom Nom</h3>
+              <p class="text-sm text-ciel">Direction artistique</p>
+            </li>
+            <li class="reveal group rounded-3xl bg-nuit/30 p-5 sm:p-6 text-center hover:bg-nuit/50 transition-colors" style="transition-delay:.16s">
+              <div class="mx-auto w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-etoile text-nuit grid place-items-center text-3xl font-bold ring-4 ring-rose/0 group-hover:ring-rose transition">M3</div>
+              <h3 class="mt-4 font-bold text-rose">Prénom Nom</h3>
+              <p class="text-sm text-ciel">Rédaction &amp; réseaux</p>
+            </li>
+            <li class="reveal group rounded-3xl bg-nuit/30 p-5 sm:p-6 text-center hover:bg-nuit/50 transition-colors" style="transition-delay:.24s">
+              <div class="mx-auto w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-nuit text-rose border-2 border-rose/30 grid place-items-center text-3xl font-bold ring-4 ring-etoile/0 group-hover:ring-etoile transition">M4</div>
+              <h3 class="mt-4 font-bold text-rose">Prénom Nom</h3>
+              <p class="text-sm text-ciel">Vidéo &amp; motion</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <svg class="wave-top text-bordeaux rotate-180" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="currentColor" d="M0 40c120-30 240-30 360 0s240 30 360 0 240-30 360 0 240 30 360 0v40H0z" />
+      </svg>
+    </section>
+
+    <!-- =================== CTA =================== -->
+    <section id="contact" class="py-24 md:py-32">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 text-center reveal">
+        <h2 class="text-4xl md:text-5xl font-bold text-rose">Prenez place,<br /> le décollage est servi.</h2>
+        <p class="mt-5 text-lg text-rose/75">Suivez la mission AURORA au quotidien sur nos réseaux et ne manquez aucune aurore.</p>
+        <div class="mt-8 flex flex-wrap justify-center gap-3">
+          <a href="#" class="rounded-full bg-etoile text-nuit px-6 py-3 font-bold hover:bg-rose transition-colors">Instagram</a>
+          <a href="#" class="rounded-full border border-rose/30 px-6 py-3 font-medium hover:border-etoile hover:text-etoile transition-colors">TikTok</a>
+          <a href="#" class="rounded-full border border-rose/30 px-6 py-3 font-medium hover:border-etoile hover:text-etoile transition-colors">YouTube</a>
+          <a href="#" class="rounded-full border border-rose/30 px-6 py-3 font-medium hover:border-etoile hover:text-etoile transition-colors">LinkedIn</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =================== FOOTER =================== -->
+  <footer class="relative z-10 border-t border-rose/10 bg-nuit/80 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid gap-10 md:grid-cols-3">
+      <div>
+        <p class="text-xl font-bold text-rose">Les Mimi's</p>
+        <p class="mt-2 text-sm text-rose/60">Cellule de communication du CCA, au service de la mission AURORA.</p>
+      </div>
+      <nav aria-label="Navigation du pied de page">
+        <p class="text-xs uppercase tracking-widest text-ciel/70 mb-3">Navigation</p>
+        <ul class="space-y-2 text-sm">
+          <li><a href="#mission" class="text-rose/80 hover:text-etoile">Mission AURORA</a></li>
+          <li><a href="#apropos" class="text-rose/80 hover:text-etoile">À propos</a></li>
+          <li><a href="#equipe" class="text-rose/80 hover:text-etoile">L'équipage</a></li>
+        </ul>
+      </nav>
+      <div>
+        <p class="text-xs uppercase tracking-widest text-ciel/70 mb-3">Crédits</p>
+        <ul class="space-y-2 text-sm text-rose/70">
+          <li>Conception &amp; développement : Les Mimi's</li>
+          <li>Typographie : Pally par Indian Type Foundry (Fontshare)</li>
+          <li>Illustrations : réalisées par la cellule</li>
+          <li>Projet réalisé dans le cadre du hackathon CCA</li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-rose/10">
+      <p class="max-w-6xl mx-auto px-4 sm:px-6 py-5 text-xs text-rose/50 flex flex-col sm:flex-row gap-2 justify-between">
+        <span>© <span id="year">2026</span> Les Mimi's · CCA. Tous droits réservés.</span>
+        <span>Infusé avec ♥ sous les étoiles.</span>
+      </p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
