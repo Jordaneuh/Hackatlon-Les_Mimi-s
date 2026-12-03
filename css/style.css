@@ -214,7 +214,7 @@ body {
   .g-item:first-child,
   .g-item:nth-child(even):last-child { grid-column: span 2; }
 }
-.g-open { cursor: zoom-in; background: rgba(255, 212, 230, .05); }
+.g-open { background: rgba(255, 212, 230, .05); }
 
 /* ---------- Lightbox ---------- */
 .lightbox {
@@ -260,6 +260,40 @@ body {
   .lb-next { right: calc(50% - 3.5rem); }
 }
 .lightbox.single .lb-prev, .lightbox.single .lb-next, .lightbox.single .lb-count { display: none; }
+
+/* ---------- Curseur étoile (souris uniquement) ---------- */
+@media (pointer: fine) {
+  html, body { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M16 2C17 11 21 15 30 16C21 17 17 21 16 30C15 21 11 17 2 16C11 15 15 11 16 2Z' fill='%23FFE884' stroke='%23011627' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 16 16, auto; }
+  a, button, label, summary, [role="button"] { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M16 2C17 11 21 15 30 16C21 17 17 21 16 30C15 21 11 17 2 16C11 15 15 11 16 2Z' fill='%23FFD4E6' stroke='%23011627' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 16 16, pointer; }
+}
+
+/* ---------- Barre de défilement fusée ----------
+   La barre native est masquée (souris uniquement) et remplacée par
+   une fusée qui suit la progression. On peut la glisser ou cliquer sur le rail. */
+.rocket-track { display: none; }
+@media (pointer: fine) {
+  html { scrollbar-width: none; }
+  html::-webkit-scrollbar { display: none; }
+  .rocket-track {
+    display: block;
+    position: fixed; z-index: 55;
+    top: 5.5rem; bottom: 1rem; right: .5rem; width: 28px;
+  }
+  .rocket-track::before {
+    content: ''; position: absolute; top: 0; bottom: 0; left: 50%;
+    border-left: 2px dashed rgba(255, 212, 230, .14);
+  }
+  .rocket {
+    position: absolute; top: 0; left: 0; width: 28px; height: 46px;
+    cursor: grab; touch-action: none; will-change: transform;
+  }
+  .rocket:active { cursor: grabbing; }
+  .rocket svg { width: 100%; height: 100%; transition: transform .35s ease; filter: drop-shadow(0 0 6px rgba(255, 232, 132, .35)); }
+  .rocket.down svg { transform: rotate(180deg); }
+  .rocket .flame { transform-origin: 14px 36px; transform: scaleY(.35); opacity: .6; transition: transform .2s, opacity .2s; }
+  .rocket.moving .flame { transform: scaleY(1); opacity: 1; animation: flicker .12s infinite alternate; }
+  @keyframes flicker { to { transform: scaleY(.8); } }
+}
 
 /* Accessibilité : mouvement réduit */
 @media (prefers-reduced-motion: reduce) {

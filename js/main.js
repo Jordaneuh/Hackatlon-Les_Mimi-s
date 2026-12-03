@@ -166,5 +166,59 @@
     items.forEach((btn) => btn.addEventListener('click', () => { document.documentElement.style.overflow = 'hidden'; }));
   }
 
+  /* ---------- Barre de défilement fusée ---------- */
+  const track = document.getElementById('rocket-track');
+  const rocket = document.getElementById('rocket');
+  if (track && rocket && getComputedStyle(track).display !== 'none') {
+    const maxScroll = () => document.documentElement.scrollHeight - window.innerHeight;
+    const travel = () => track.clientHeight - rocket.offsetHeight;
+    let lastY = window.scrollY;
+    let stopTimer;
+
+    const place = () => {
+      const max = maxScroll();
+      const p = max > 0 ? window.scrollY / max : 0;
+      rocket.style.transform = `translateY(${(p * travel()).toFixed(1)}px)`;
+      // La fusée pointe dans le sens du défilement, la flamme s'allume
+      const dy = window.scrollY - lastY;
+      if (dy !== 0) rocket.classList.toggle('down', dy > 0);
+      lastY = window.scrollY;
+      rocket.classList.add('moving');
+      clearTimeout(stopTimer);
+      stopTimer = setTimeout(() => rocket.classList.remove('moving'), 180);
+    };
+    const scrollToRatio = (p, behavior) => {
+      window.scrollTo({ top: Math.min(1, Math.max(0, p)) * maxScroll(), behavior });
+    };
+
+    window.addEventListener('scroll', place, { passive: true });
+    window.addEventListener('resize', place);
+    place();
+    rocket.classList.remove('moving');
+
+    // Glisser la fusée
+    let grabOffset = null;
+    rocket.addEventListener('pointerdown', (e) => {
+      grabOffset = e.clientY - rocket.getBoundingClientRect().top;
+      rocket.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    rocket.addEventListener('pointermove', (e) => {
+      if (grabOffset === null) return;
+      const y = e.clientY - track.getBoundingClientRect().top - grabOffset;
+      scrollToRatio(y / travel(), 'instant');
+    });
+    const release = () => { grabOffset = null; };
+    rocket.addEventListener('pointerup', release);
+    rocket.addEventListener('pointercancel', release);
+
+    // Cliquer sur le rail = y aller
+    track.addEventListener('pointerdown', (e) => {
+      const y = e.clientY - track.getBoundingClientRect().top - rocket.offsetHeight / 2;
+      scrollToRatio(y / travel(), 'smooth');
+    });
+  }
+
   document.getElementById('year').textContent = new Date().getFullYear();
 })();
