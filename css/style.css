@@ -288,6 +288,8 @@ body {
     cursor: grab; touch-action: none; will-change: transform;
   }
   .rocket:active { cursor: grabbing; }
+  .rocket { user-select: none; -webkit-user-select: none; }
+  .dragging-rocket, .dragging-rocket * { user-select: none !important; cursor: grabbing !important; }
   .rocket svg { width: 100%; height: 100%; transition: transform .35s ease; filter: drop-shadow(0 0 6px rgba(255, 232, 132, .35)); }
   .rocket.down svg { transform: rotate(180deg); }
   .rocket .flame { transform-origin: 14px 36px; transform: scaleY(.35); opacity: .6; transition: transform .2s, opacity .2s; }

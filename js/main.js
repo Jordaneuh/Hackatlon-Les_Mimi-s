@@ -198,20 +198,27 @@
 
     // Glisser la fusée
     let grabOffset = null;
+    const onDrag = (e) => {
+      const y = e.clientY - track.getBoundingClientRect().top - grabOffset;
+      scrollToRatio(y / travel(), 'instant');
+    };
+    const release = () => {
+      grabOffset = null;
+      document.documentElement.classList.remove('dragging-rocket');
+      window.removeEventListener('pointermove', onDrag);
+      window.removeEventListener('pointerup', release);
+      window.removeEventListener('pointercancel', release);
+    };
     rocket.addEventListener('pointerdown', (e) => {
       grabOffset = e.clientY - rocket.getBoundingClientRect().top;
-      rocket.setPointerCapture(e.pointerId);
+      document.documentElement.classList.add('dragging-rocket');
+      window.addEventListener('pointermove', onDrag);
+      window.addEventListener('pointerup', release);
+      window.addEventListener('pointercancel', release);
       e.preventDefault();
       e.stopPropagation();
     });
-    rocket.addEventListener('pointermove', (e) => {
-      if (grabOffset === null) return;
-      const y = e.clientY - track.getBoundingClientRect().top - grabOffset;
-      scrollToRatio(y / travel(), 'instant');
-    });
-    const release = () => { grabOffset = null; };
-    rocket.addEventListener('pointerup', release);
-    rocket.addEventListener('pointercancel', release);
+    rocket.addEventListener('dragstart', (e) => e.preventDefault());
 
     // Cliquer sur le rail = y aller
     track.addEventListener('pointerdown', (e) => {
