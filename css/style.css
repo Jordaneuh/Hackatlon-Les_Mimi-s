@@ -334,9 +334,136 @@ body {
 .timeline li.t-resolu::before { background: var(--ciel); }
 .timeline li.t-en_cours::before { border-color: var(--etoile); }
 
+/* ==========================================================================
+   Mode dégradé : tempête solaire
+   Tout est rattaché à la classe html.signal-degrade : on la retire, tout redevient normal.
+   Les effets sont brefs et intermittents pour que le texte reste lisible.
+   ========================================================================== */
+
+/* Éléments propres à chaque mode */
+.only-degrade, .storm-banner, .storm-static { display: none; }
+.signal-degrade .only-degrade { display: inline; }
+.signal-degrade .only-normal { display: none; }
+.signal-degrade .storm-banner { display: block; }
+.signal-degrade .storm-static { display: block; }
+
+/* Le header est plus haut avec le bandeau : on décale les ancres et le hero */
+html.signal-degrade { scroll-padding-top: 7.5rem; }
+.signal-degrade #accueil { padding-top: 8.5rem; }
+
+/* Bandeau d'alerte */
+.storm-banner {
+  background: repeating-linear-gradient(135deg, rgba(1, 22, 39, .18) 0 10px, transparent 10px 20px), var(--bordeaux);
+  color: var(--etoile);
+  border-bottom: 1px solid rgba(255, 232, 132, .35);
+  animation: banner-flicker 5s steps(1) infinite;
+}
+.storm-banner strong { color: var(--rose); }
+.storm-dot {
+  flex: none; width: .55rem; height: .55rem; border-radius: 50%;
+  background: var(--etoile); box-shadow: 0 0 0 0 rgba(255, 232, 132, .7);
+  animation: storm-ping 1.4s ease-out infinite;
+}
+.storm-lost { color: var(--rose); font-weight: 700; }
+@media (max-width: 639px) { .storm-lost { display: none; } }
+.storm-btn {
+  flex: none; border-radius: 999px; padding: .3rem .85rem; font-weight: 700;
+  background: var(--etoile); color: var(--nuit); transition: background .2s;
+}
+.storm-btn:hover { background: var(--rose); }
+@keyframes storm-ping { to { box-shadow: 0 0 0 .55rem rgba(255, 232, 132, 0); } }
+@keyframes banner-flicker {
+  0%, 100% { opacity: 1; }
+  41% { opacity: .55; }
+  42% { opacity: 1; }
+  77% { opacity: .7; transform: translateX(2px); }
+  78% { opacity: 1; transform: none; }
+}
+
+/* Bouton pour relancer la tempête (visible seulement en mode normal) */
+.storm-replay {
+  position: fixed; left: 1rem; bottom: 1rem; z-index: 50;
+  display: inline-flex; align-items: center; gap: .4rem;
+  border-radius: 999px; padding: .55rem 1rem; font-size: .8rem; font-weight: 700;
+  background: rgba(1, 22, 39, .85); color: var(--etoile);
+  border: 1px solid rgba(255, 232, 132, .4); backdrop-filter: blur(8px);
+  transition: background .2s, color .2s;
+}
+.storm-replay:hover { background: var(--etoile); color: var(--nuit); }
+.signal-degrade .storm-replay { display: none; }
+
+/* Parasites : bruit animé + lignes de balayage + barre qui défile */
+.storm-static {
+  position: fixed; inset: 0; z-index: 55; pointer-events: none; overflow: hidden;
+}
+.storm-static::before {
+  content: ''; position: absolute; inset: -50%;
+  opacity: .09;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: static-shift .35s steps(4) infinite, static-burst 7s steps(1) infinite;
+}
+.storm-static::after {
+  content: ''; position: absolute; inset: 0;
+  background: repeating-linear-gradient(to bottom, rgba(1, 22, 39, .22) 0 1px, transparent 1px 3px);
+}
+.storm-scan {
+  position: absolute; left: 0; right: 0; top: -20%; height: 14%;
+  background: linear-gradient(to bottom, transparent, rgba(182, 235, 255, .06) 45%, rgba(255, 212, 230, .1) 50%, transparent);
+  animation: scan 6.5s linear infinite;
+}
+@keyframes static-shift {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-6%, 4%); }
+  50% { transform: translate(5%, -7%); }
+  75% { transform: translate(-3%, -4%); }
+}
+/* Rafales : le bruit s'intensifie brièvement */
+@keyframes static-burst {
+  0%, 100% { opacity: .09; }
+  62% { opacity: .28; }
+  64% { opacity: .09; }
+  88% { opacity: .2; }
+  89% { opacity: .09; }
+}
+@keyframes scan { to { top: 110%; } }
+
+/* Titres : décalage RVB et secousse, par à-coups */
+.signal-degrade main h1,
+.signal-degrade main h2 { animation: glitch-text 4.5s steps(1) infinite; }
+.signal-degrade main h2 { animation-duration: 6s; }
+.signal-degrade main section:nth-of-type(even) h2 { animation-delay: -2.3s; }
+@keyframes glitch-text {
+  0%, 100% { text-shadow: none; transform: none; }
+  90% { text-shadow: -3px 0 rgba(182, 235, 255, .8), 3px 0 rgba(116, 21, 35, .9); transform: translateX(2px) skewX(-4deg); }
+  91% { text-shadow: 2px 0 rgba(182, 235, 255, .8), -2px 0 rgba(255, 232, 132, .7); transform: translateX(-3px); clip-path: inset(10% 0 35% 0); }
+  92% { text-shadow: none; transform: none; clip-path: none; }
+  96% { text-shadow: -1px 0 rgba(182, 235, 255, .7), 1px 0 rgba(116, 21, 35, .8); }
+  97% { text-shadow: none; }
+}
+
+/* Images : interférences de couleur et décalage horizontal */
+.signal-degrade .g-open img,
+.signal-degrade .team-card img,
+.signal-degrade .hero-cup { animation: glitch-img 5.5s steps(1) infinite; }
+.signal-degrade .team-card:nth-child(odd) img,
+.signal-degrade .g-item:nth-child(even) img { animation-delay: -2.7s; }
+@keyframes glitch-img {
+  0%, 100% { filter: none; transform: none; }
+  84% { filter: hue-rotate(70deg) saturate(1.8) contrast(1.2); transform: translateX(-4px); clip-path: inset(0 0 55% 0); }
+  85% { filter: hue-rotate(-40deg) brightness(1.3); transform: translateX(5px); clip-path: inset(40% 0 0 0); }
+  86% { filter: none; transform: none; clip-path: none; }
+}
+
+/* Pastille « en direct » qui hésite */
+.signal-degrade .live-dot { background: var(--rose); animation: blink .9s steps(2) infinite; }
+
+/* Texte corrompu par le JS : un peu plus visible */
+.corrupt { color: var(--etoile); text-shadow: 1px 0 rgba(116, 21, 35, .9); }
+
 /* Accessibilité : mouvement réduit */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal { opacity: 1; transform: none; }
   html { scroll-behavior: auto; }
+  .storm-scan { display: none; }
 }

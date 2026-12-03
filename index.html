@@ -29,10 +29,21 @@
     };
   </script>
   <link rel="stylesheet" href="css/style.css" />
+  <!-- Mode dégradé (tempête solaire) : activé par défaut, appliqué avant l'affichage pour éviter un flash.
+       ?signal=normal ou ?signal=degrade force un mode ; sinon on reprend le dernier choix du visiteur. -->
+  <script>
+    (function () {
+      var mode = new URLSearchParams(location.search).get('signal');
+      if (!mode) { try { mode = localStorage.getItem('mimis-signal'); } catch (e) {} }
+      if (mode !== 'normal') document.documentElement.classList.add('signal-degrade');
+    })();
+  </script>
 </head>
 
 <body class="grain font-pally">
   <canvas id="stars" aria-hidden="true"></canvas>
+  <!-- Parasites de la tempête solaire (visibles seulement en mode dégradé) -->
+  <div class="storm-static" aria-hidden="true"><span class="storm-scan"></span></div>
 
   <!-- Barre de défilement fusée -->
   <div id="rocket-track" class="rocket-track" aria-hidden="true">
@@ -51,6 +62,20 @@
 
   <!-- Header -->
   <header id="header" class="fixed top-0 inset-x-0 z-50 transition-all duration-300">
+    <!-- Bandeau d'alerte : statut des communications pendant la tempête -->
+    <div id="storm-banner" class="storm-banner" role="region" aria-label="Alerte communications">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-3 text-xs sm:text-sm">
+        <span class="storm-dot" aria-hidden="true"></span>
+        <p class="flex-1 min-w-0 leading-snug">
+          <strong class="uppercase tracking-wider">Tempête solaire</strong>
+          <span class="hidden sm:inline"> · Liaison Terre – Odyssey IV dégradée</span>
+          · Signal <span id="signal-level" class="tabular-nums">23</span>&nbsp;%
+          <span class="hidden md:inline"> · Latence <span id="signal-latency" class="tabular-nums">+4 min 12 s</span></span>
+          <span id="signal-lost" class="storm-lost" hidden> · Perte de paquets</span>
+        </p>
+        <button type="button" class="signal-toggle storm-btn" data-signal="normal">Rétablir<span class="hidden sm:inline"> le signal</span></button>
+      </div>
+    </div>
     <nav class="max-w-6xl mx-auto px-4 sm:px-6 h-16 md:h-20 flex items-center justify-between" aria-label="Navigation principale">
       <a href="#accueil" class="flex items-center">
         <span class="leading-tight">
@@ -108,8 +133,9 @@
       <div class="relative max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-12 items-center w-full">
         <div class="text-center lg:text-left">
           <p class="inline-flex items-center gap-2 rounded-full border border-ciel/30 bg-ciel/5 px-4 py-1.5 text-xs sm:text-sm text-ciel mb-6">
-            <span class="h-2 w-2 rounded-full bg-etoile"></span>
-            En direct · Odyssey IV en orbite de Kepler-452c
+            <span class="live-dot h-2 w-2 rounded-full bg-etoile"></span>
+            <span class="only-normal">En direct · Odyssey IV en orbite de Kepler-452c</span>
+            <span class="only-degrade">Signal instable · Odyssey IV en orbite de Kepler-452c</span>
           </p>
 
           <h1 class="text-5xl sm:text-6xl lg:text-7xl font-bold leading-[.95] text-rose">
@@ -541,6 +567,11 @@
       </p>
     </div>
   </footer>
+
+  <!-- Retour du mode dégradé (affiché quand le signal est rétabli) -->
+  <button type="button" class="signal-toggle storm-replay" data-signal="degrade">
+    <span aria-hidden="true">⚡</span> Simuler la tempête solaire
+  </button>
 
   <script src="js/main.js"></script>
 </body>

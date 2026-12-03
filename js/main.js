@@ -351,5 +351,93 @@
       .finally(() => journalList.setAttribute('aria-busy', 'false'));
   }
 
+  /* ---------- Mode dégradé : tempête solaire ----------
+     La classe html.signal-degrade porte tous les effets CSS.
+     Ici : bouton de bascule (mémorisé), signal qui fluctue dans le bandeau,
+     et texte corrompu quelques instants puis restauré. */
+  const root = document.documentElement;
+  const levelEl = document.getElementById('signal-level');
+  const latencyEl = document.getElementById('signal-latency');
+  const lostEl = document.getElementById('signal-lost');
+  const GLYPHS = '▓▒░█#@%&$?!/\\<>~^*01';
+  const corruptTargets = 'main h2, main h3, main p, .nav-link';
+  let signalTimer = null;
+  let corruptTimer = null;
+  const pending = new Set(); // corruptions en cours, à restaurer si on coupe la tempête
+
+  const rand = (min, max) => min + Math.random() * (max - min);
+  const garble = (s) => [...s].map((c) => (c === ' ' ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join('');
+
+  function tickSignal() {
+    const level = Math.round(rand(8, 38));
+    levelEl.textContent = level;
+    const sec = Math.round(rand(190, 320));
+    latencyEl.textContent = `+${Math.floor(sec / 60)} min ${String(sec % 60).padStart(2, '0')} s`;
+    lostEl.hidden = level > 15;
+    signalTimer = setTimeout(tickSignal, rand(900, 2200));
+  }
+
+  // Remplace un petit morceau de texte visible par des parasites, puis le restaure
+  function corruptOnce() {
+    const visible = [...document.querySelectorAll(corruptTargets)].filter((n) => {
+      const r = n.getBoundingClientRect();
+      return r.bottom > 0 && r.top < innerHeight && r.width > 0;
+    });
+    const target = visible[(Math.random() * visible.length) | 0];
+    if (target) {
+      const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT, {
+        acceptNode: (n) => (n.data.trim().length > 4 && !n.parentElement.closest('.corrupt') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
+      });
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      const node = nodes[(Math.random() * nodes.length) | 0];
+      if (node) {
+        const len = Math.min(node.data.length, Math.round(rand(3, 9)));
+        const start = Math.floor(Math.random() * (node.data.length - len + 1));
+        const mid = node.splitText(start);
+        mid.splitText(len);
+        const original = mid.data;
+        const span = document.createElement('span');
+        span.className = 'corrupt';
+        span.setAttribute('aria-hidden', 'true');
+        span.textContent = garble(original);
+        mid.replaceWith(span);
+        const restore = () => {
+          pending.delete(restore);
+          const parent = span.parentNode;
+          if (!parent) return;
+          span.replaceWith(document.createTextNode(original));
+          parent.normalize();
+        };
+        pending.add(restore);
+        setTimeout(restore, rand(140, 320));
+      }
+    }
+    corruptTimer = setTimeout(corruptOnce, rand(700, 2200));
+  }
+
+  function startStorm() {
+    if (signalTimer) return;
+    tickSignal();
+    if (!reduceMotion) corruptTimer = setTimeout(corruptOnce, 1200);
+  }
+  function stopStorm() {
+    clearTimeout(signalTimer);
+    clearTimeout(corruptTimer);
+    signalTimer = corruptTimer = null;
+    [...pending].forEach((restore) => restore());
+  }
+
+  function setSignal(degraded) {
+    root.classList.toggle('signal-degrade', degraded);
+    try { localStorage.setItem('mimis-signal', degraded ? 'degrade' : 'normal'); } catch (e) { /* stockage indisponible */ }
+    degraded ? startStorm() : stopStorm();
+  }
+
+  document.querySelectorAll('.signal-toggle').forEach((btn) =>
+    btn.addEventListener('click', () => setSignal(btn.dataset.signal === 'degrade')),
+  );
+  if (root.classList.contains('signal-degrade')) startStorm();
+
   document.getElementById('year').textContent = new Date().getFullYear();
 })();
