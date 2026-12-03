@@ -117,5 +117,54 @@
     requestAnimationFrame(tick);
   });
 
+  /* ---------- Galerie : lightbox ---------- */
+  const lb = document.getElementById('lightbox');
+  const items = [...document.querySelectorAll('.g-open')];
+  if (lb && items.length) {
+    const img = lb.querySelector('.lb-img');
+    const title = lb.querySelector('.lb-title');
+    const meta = lb.querySelector('.lb-meta');
+    const count = lb.querySelector('.lb-count');
+    let current = 0;
+
+    const show = (i) => {
+      current = (i + items.length) % items.length;
+      const d = items[current].dataset;
+      img.classList.add('loading');
+      img.onload = () => img.classList.remove('loading');
+      img.src = d.full;
+      img.alt = items[current].querySelector('img').alt;
+      title.textContent = d.title;
+      meta.textContent = `${d.place} · ${d.date} · ${d.astro}`;
+      count.textContent = `${current + 1} / ${items.length}`;
+      // Précharge l'image suivante
+      new Image().src = items[(current + 1) % items.length].dataset.full;
+    };
+
+    lb.classList.toggle('single', items.length < 2);
+    items.forEach((btn, i) => btn.addEventListener('click', () => { show(i); lb.showModal(); }));
+    lb.querySelector('.lb-close').addEventListener('click', () => lb.close());
+    lb.querySelector('.lb-prev').addEventListener('click', () => show(current - 1));
+    lb.querySelector('.lb-next').addEventListener('click', () => show(current + 1));
+    // Clic en dehors de l'image = fermer
+    lb.addEventListener('click', (e) => { if (e.target === lb || e.target.classList.contains('lb-inner')) lb.close(); });
+    lb.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(current - 1);
+      if (e.key === 'ArrowRight') show(current + 1);
+    });
+    // Swipe sur mobile
+    let startX = null;
+    lb.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener('touchend', (e) => {
+      if (startX === null) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 50) show(current + (dx < 0 ? 1 : -1));
+      startX = null;
+    });
+    // Empêche le défilement de la page derrière
+    lb.addEventListener('close', () => { document.documentElement.style.overflow = ''; });
+    items.forEach((btn) => btn.addEventListener('click', () => { document.documentElement.style.overflow = 'hidden'; }));
+  }
+
   document.getElementById('year').textContent = new Date().getFullYear();
 })();

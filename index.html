@@ -49,6 +49,7 @@
       <ul class="hidden md:flex items-center gap-8 text-sm font-medium">
         <li><a href="#mission" class="nav-link hover:text-etoile transition-colors">Mission AURORA</a></li>
         <li><a href="#equipage" class="nav-link hover:text-etoile transition-colors">L'équipage</a></li>
+        <li><a href="#galerie" class="nav-link hover:text-etoile transition-colors">Galerie</a></li>
         <li><a href="#apropos" class="nav-link hover:text-etoile transition-colors">La cellule</a></li>
         <li><a href="#contact" class="ml-2 inline-flex items-center gap-2 rounded-full bg-etoile text-nuit px-5 py-2.5 font-bold hover:bg-rose transition-colors">Suivre la mission</a></li>
       </ul>
@@ -66,6 +67,7 @@
       <ul class="flex flex-col gap-1 text-lg font-medium">
         <li><a href="#mission" class="block py-3 border-b border-rose/10">Mission AURORA</a></li>
         <li><a href="#equipage" class="block py-3 border-b border-rose/10">L'équipage</a></li>
+        <li><a href="#galerie" class="block py-3 border-b border-rose/10">Galerie</a></li>
         <li><a href="#apropos" class="block py-3 border-b border-rose/10">La cellule</a></li>
         <li class="pt-4"><a href="#contact" class="block text-center rounded-full bg-etoile text-nuit px-5 py-3 font-bold">Suivre la mission</a></li>
       </ul>
@@ -256,6 +258,76 @@
       </div>
     </section>
 
+    <!-- Galerie : pour ajouter une image, dupliquer un <li class="g-item"> -->
+    <section id="galerie" class="relative pb-24 md:pb-32">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="max-w-2xl reveal">
+          <p class="text-sm uppercase tracking-[.25em] text-ciel mb-3">Premières images</p>
+          <h2 class="text-4xl md:text-5xl font-bold text-rose">Kepler-452c,<br class="hidden sm:block" /> vue d'en haut</h2>
+          <p class="mt-5 text-lg text-rose/75">
+            Les premières images de la surface, prises par l'équipage de l'Odyssey IV pendant les survols à basse altitude.
+            Cliquez sur une image pour la voir en grand.
+          </p>
+        </div>
+
+        <ul class="gallery mt-12">
+          <li class="g-item reveal">
+            <figure>
+              <button type="button" class="g-open group block w-full overflow-hidden rounded-3xl border border-rose/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-etoile"
+                data-full="assets/img/galerie/aurelia-1600.webp" data-title="Les strates d'Aurelia" data-place="Vallée d'Aurelia, zone Alpha" data-date="12 mars 2079, 06 h 42" data-astro="Lt. A. Laurent"
+                aria-label="Agrandir : Les strates d'Aurelia">
+                <img src="assets/img/galerie/aurelia-800.webp" srcset="assets/img/galerie/aurelia-800.webp 800w, assets/img/galerie/aurelia-1600.webp 1600w"
+                  sizes="(min-width: 1152px) 1104px, 100vw" width="1600" height="1000" loading="lazy" decoding="async"
+                  alt="Vue aérienne de la vallée d'Aurelia : un fleuve sombre traverse des reliefs en strates roses, rouges et violettes, entourés de plateaux jaunes." class="w-full h-auto transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04]" />
+              </button>
+              <figcaption class="mt-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
+                <span class="text-lg font-bold text-rose">Les strates d'Aurelia</span>
+                <span class="text-sm text-rose/60">Vallée d'Aurelia, zone Alpha · 12 mars 2079, 06 h 42 · <span class="text-ciel">Lt. A. Laurent</span></span>
+              </figcaption>
+            </figure>
+          </li>
+          <li class="g-item reveal" style="transition-delay:0.08s">
+            <figure>
+              <button type="button" class="g-open group block w-full overflow-hidden rounded-3xl border border-rose/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-etoile"
+                data-full="assets/img/galerie/aurelia_02-1600.webp" data-title="La confluence" data-place="Vallée d'Aurelia, zone Alpha" data-date="12 mars 2079, 07 h 15" data-astro="Dr. S. Patel"
+                aria-label="Agrandir : La confluence">
+                <img src="assets/img/galerie/aurelia_02-800.webp" srcset="assets/img/galerie/aurelia_02-800.webp 800w, assets/img/galerie/aurelia_02-1600.webp 1600w"
+                  sizes="(min-width: 1152px) 1104px, 100vw" width="1600" height="1000" loading="lazy" decoding="async"
+                  alt="Vue aérienne d'une confluence : un fleuve bleu clair serpente dans un canyon sombre, bordé de reliefs rouges et de plaines jaunes." class="w-full h-auto transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04]" />
+              </button>
+              <figcaption class="mt-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
+                <span class="text-lg font-bold text-rose">La confluence</span>
+                <span class="text-sm text-rose/60">Vallée d'Aurelia, zone Alpha · 12 mars 2079, 07 h 15 · <span class="text-ciel">Dr. S. Patel</span></span>
+              </figcaption>
+            </figure>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Lightbox -->
+    <dialog id="lightbox" class="lightbox" aria-label="Visionneuse d'images">
+      <div class="lb-inner">
+        <button type="button" class="lb-btn lb-close" aria-label="Fermer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+        <figure class="lb-figure">
+          <img class="lb-img" src="" alt="" width="1600" height="1000" />
+          <figcaption class="lb-caption">
+            <span class="lb-title"></span>
+            <span class="lb-meta"></span>
+          </figcaption>
+        </figure>
+        <button type="button" class="lb-btn lb-prev" aria-label="Image précédente">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+        </button>
+        <button type="button" class="lb-btn lb-next" aria-label="Image suivante">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+        </button>
+        <p class="lb-count" aria-live="polite"></p>
+      </div>
+    </dialog>
+
     <!-- À propos -->
     <section id="apropos" class="relative">
       <svg class="wave-top text-bordeaux" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
@@ -405,6 +477,7 @@
         <ul class="space-y-2 text-sm">
           <li><a href="#mission" class="text-rose/80 hover:text-etoile">Mission AURORA</a></li>
           <li><a href="#equipage" class="text-rose/80 hover:text-etoile">L'équipage</a></li>
+          <li><a href="#galerie" class="text-rose/80 hover:text-etoile">Galerie</a></li>
           <li><a href="#apropos" class="text-rose/80 hover:text-etoile">La cellule</a></li>
         </ul>
       </nav>
