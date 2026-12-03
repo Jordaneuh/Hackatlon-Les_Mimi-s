@@ -1,0 +1,9 @@
+{
+  "name": "les-mimis-aurora",
+  "private": true,
+  "type": "module",
+  "description": "Site vitrine de la cellule Les Mimi's (CCA) - mission AURORA",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  }
+}

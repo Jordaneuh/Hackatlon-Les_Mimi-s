@@ -1,0 +1,235 @@
+// API du journal de bord : lecture publique, écriture réservée à l'admin.
+// Le stockage et les variables d'environnement sont injectés (voir netlify/functions/api.mjs).
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { SEED } from './seed.mjs';
+
+const SEVERITIES = ['faible', 'moyenne', 'haute'];
+const STATUSES = ['detecte', 'en_cours', 'resolu'];
+const COOKIE = 'mimis_admin';
+const SESSION_HOURS = 8;
+const MAX_FAILS = 5; // tentatives de connexion ratées avant blocage
+const LOCK_MINUTES = 15;
+
+const json = (data, status = 200, headers = {}) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers },
+  });
+const sha = (s) => createHash('sha256').update(String(s)).digest();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export function createApi({ getStore, env }) {
+  /* ---------- Session (cookie signé HMAC, HttpOnly) ---------- */
+  const secret = () => env('SESSION_SECRET');
+  const sign = (payload) => createHmac('sha256', secret()).update(payload).digest('base64url');
+  const makeToken = () => {
+    const payload = Buffer.from(JSON.stringify({ exp: Date.now() + SESSION_HOURS * 3600e3 })).toString('base64url');
+    return `${payload}.${sign(payload)}`;
+  };
+  const verifyToken = (token) => {
+    if (!token || !secret()) return false;
+    const [payload, sig] = token.split('.');
+    if (!payload || !sig) return false;
+    const expected = sign(payload);
+    if (sig.length !== expected.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return false;
+    try {
+      return JSON.parse(Buffer.from(payload, 'base64url').toString()).exp > Date.now();
+    } catch {
+      return false;
+    }
+  };
+  const readCookie = (req) => {
+    const m = (req.headers.get('cookie') || '').match(new RegExp(`(?:^|;\\s*)${COOKIE}=([^;]+)`));
+    return m ? m[1] : null;
+  };
+  const setCookie = (value, maxAge) => `${COOKIE}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
+  const isAdmin = (req) => verifyToken(readCookie(req));
+  // Bloque les requêtes d'écriture envoyées depuis un autre site
+  const sameOrigin = (req) => {
+    const origin = req.headers.get('origin');
+    return !origin || origin === new URL(req.url).origin;
+  };
+
+  /* ---------- Stockage ---------- */
+  const journal = () => getStore('journal');
+  const security = () => getStore('security');
+  const load = async () => {
+    const data = await journal().get('incidents', { type: 'json' });
+    return Array.isArray(data) ? data : structuredClone(SEED);
+  };
+  const save = (list) => journal().setJSON('incidents', list);
+  const sorted = (list) => [...list].sort((a, b) => b.detectedAt.localeCompare(a.detectedAt));
+  const nextId = (list) => {
+    const max = list.reduce((m, i) => Math.max(m, parseInt(String(i.id).replace(/\D/g, ''), 10) || 0), 0);
+    return `INC-${String(max + 1).padStart(3, '0')}`;
+  };
+
+  /* ---------- Validation ---------- */
+  const toIso = (v) => {
+    if (typeof v !== 'string') return null;
+    const d = new Date(v);
+    return Number.isNaN(d.getTime()) ? null : d.toISOString();
+  };
+  function clean(body, creating) {
+    const out = {};
+    const errors = [];
+    const text = (key, max, required) => {
+      const v = body[key];
+      if (v === undefined) {
+        if (required && creating) errors.push(key);
+        return;
+      }
+      if (typeof v !== 'string') return errors.push(key);
+      const t = v.trim().slice(0, max);
+      if (required && !t) errors.push(key);
+      out[key] = t;
+    };
+    text('title', 120, true);
+    text('nature', 60, true);
+    text('description', 2000, true);
+    text('resolution', 2000, false);
+    text('note', 500, false);
+    if (body.severity !== undefined || creating) {
+      if (SEVERITIES.includes(body.severity)) out.severity = body.severity;
+      else errors.push('severity');
+    }
+    if (body.status !== undefined) {
+      if (STATUSES.includes(body.status)) out.status = body.status;
+      else errors.push('status');
+    } else if (creating) out.status = 'detecte';
+    if (body.detectedAt !== undefined || creating) {
+      const iso = toIso(body.detectedAt);
+      if (iso) out.detectedAt = iso;
+      else errors.push('detectedAt');
+    }
+    if (body.at !== undefined) {
+      const iso = toIso(body.at);
+      if (iso) out.at = iso;
+      else errors.push('at');
+    }
+    return { out, errors };
+  }
+
+  async function readBody(req) {
+    if (!(req.headers.get('content-type') || '').includes('application/json')) return null;
+    const raw = await req.text();
+    if (raw.length > 20000) return null;
+    try {
+      const data = JSON.parse(raw);
+      return data && typeof data === 'object' && !Array.isArray(data) ? data : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /* ---------- Routes ---------- */
+  async function login(req, context) {
+    const password = env('ADMIN_PASSWORD');
+    if (!password || !secret() || secret().length < 32) {
+      return json({ error: 'Admin non configuré : définir ADMIN_PASSWORD et SESSION_SECRET (32 caractères min.).' }, 500);
+    }
+    const ip = context?.ip || req.headers.get('x-nf-client-connection-ip') || 'inconnue';
+    const key = `login:${sha(ip).toString('hex').slice(0, 32)}`;
+    const attempts = (await security().get(key, { type: 'json' })) || { fails: 0, until: 0 };
+    if (attempts.until > Date.now()) {
+      const minutes = Math.ceil((attempts.until - Date.now()) / 60000);
+      return json({ error: `Trop de tentatives. Réessayez dans ${minutes} min.` }, 429);
+    }
+    const body = await readBody(req);
+    const ok = body && typeof body.password === 'string' && timingSafeEqual(sha(body.password), sha(password));
+    if (!ok) {
+      const fails = attempts.fails + 1;
+      await security().setJSON(key, fails >= MAX_FAILS ? { fails: 0, until: Date.now() + LOCK_MINUTES * 60000 } : { fails, until: 0 });
+      await sleep(800); // ralentit les essais en série
+      return json({ error: 'Mot de passe incorrect.' }, 401);
+    }
+    await security().delete(key);
+    return json({ ok: true }, 200, { 'set-cookie': setCookie(makeToken(), SESSION_HOURS * 3600) });
+  }
+
+  async function createIncident(req) {
+    const body = await readBody(req);
+    if (!body) return json({ error: 'Requête invalide.' }, 400);
+    const { out, errors } = clean(body, true);
+    if (errors.length) return json({ error: 'Champs invalides.', fields: errors }, 400);
+    const list = await load();
+    const at = out.at || out.detectedAt;
+    const incident = {
+      id: nextId(list),
+      title: out.title,
+      nature: out.nature,
+      severity: out.severity,
+      status: out.status,
+      detectedAt: out.detectedAt,
+      resolvedAt: out.status === 'resolu' ? at : null,
+      description: out.description,
+      resolution: out.resolution || '',
+      history: [{ at, status: out.status, note: out.note || 'Incident signalé.' }],
+    };
+    list.push(incident);
+    await save(list);
+    return json(incident, 201);
+  }
+
+  async function updateIncident(req, id) {
+    const body = await readBody(req);
+    if (!body) return json({ error: 'Requête invalide.' }, 400);
+    const { out, errors } = clean(body, false);
+    if (errors.length) return json({ error: 'Champs invalides.', fields: errors }, 400);
+    const list = await load();
+    const incident = list.find((i) => i.id === id);
+    if (!incident) return json({ error: 'Incident introuvable.' }, 404);
+
+    const statusChanged = out.status && out.status !== incident.status;
+    for (const k of ['title', 'nature', 'severity', 'detectedAt', 'description', 'resolution']) {
+      if (out[k] !== undefined) incident[k] = out[k];
+    }
+    if (statusChanged || out.note) {
+      const at = out.at || new Date().toISOString();
+      const status = out.status || incident.status;
+      incident.history.push({ at, status, note: out.note || '' });
+      incident.history.sort((a, b) => a.at.localeCompare(b.at));
+      if (statusChanged) {
+        incident.status = status;
+        incident.resolvedAt = status === 'resolu' ? at : null;
+      }
+    }
+    await save(list);
+    return json(incident);
+  }
+
+  async function deleteIncident(id) {
+    const list = await load();
+    const rest = list.filter((i) => i.id !== id);
+    if (rest.length === list.length) return json({ error: 'Incident introuvable.' }, 404);
+    await save(rest);
+    return json({ ok: true });
+  }
+
+  return async function handler(req, context) {
+    const path = new URL(req.url).pathname.replace(/^\/api\/?/, '').replace(/\/$/, '');
+    const method = req.method;
+    try {
+      if (path === 'incidents' && method === 'GET') return json(sorted(await load()));
+      if (path === 'session' && method === 'GET') return json({ authenticated: isAdmin(req) });
+
+      // Toutes les autres routes modifient quelque chose : même origine obligatoire
+      if (method !== 'GET' && !sameOrigin(req)) return json({ error: 'Origine refusée.' }, 403);
+      if (path === 'login' && method === 'POST') return await login(req, context);
+      if (path === 'logout' && method === 'POST') return json({ ok: true }, 200, { 'set-cookie': setCookie('', 0) });
+
+      // Routes réservées à l'admin
+      const match = path.match(/^incidents(?:\/(INC-\d{3,}))?$/);
+      if (!match) return json({ error: 'Introuvable.' }, 404);
+      if (!isAdmin(req)) return json({ error: 'Connexion requise.' }, 401);
+      const id = match[1];
+      if (!id && method === 'POST') return await createIncident(req);
+      if (id && method === 'PUT') return await updateIncident(req, id);
+      if (id && method === 'DELETE') return await deleteIncident(id);
+      return json({ error: 'Méthode non autorisée.' }, 405);
+    } catch (err) {
+      console.error(err);
+      return json({ error: 'Erreur serveur.' }, 500);
+    }
+  };
+}

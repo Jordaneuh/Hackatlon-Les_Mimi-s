@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="has-rocket">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -59,15 +59,16 @@
         </span>
       </a>
 
-      <ul class="hidden md:flex items-center gap-8 text-sm font-medium">
+      <ul class="hidden lg:flex items-center gap-7 text-sm font-medium">
         <li><a href="#mission" class="nav-link hover:text-etoile transition-colors">Mission AURORA</a></li>
         <li><a href="#equipage" class="nav-link hover:text-etoile transition-colors">L'équipage</a></li>
         <li><a href="#galerie" class="nav-link hover:text-etoile transition-colors">Galerie</a></li>
+        <li><a href="#journal" class="nav-link hover:text-etoile transition-colors">Journal</a></li>
         <li><a href="#apropos" class="nav-link hover:text-etoile transition-colors">La cellule</a></li>
         <li><a href="#contact" class="ml-2 inline-flex items-center gap-2 rounded-full bg-etoile text-nuit px-5 py-2.5 font-bold hover:bg-rose transition-colors">Suivre la mission</a></li>
       </ul>
 
-      <button id="burger" class="md:hidden w-11 h-11 grid place-items-center rounded-full border border-rose/20" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobile-menu">
+      <button id="burger" class="lg:hidden w-11 h-11 grid place-items-center rounded-full border border-rose/20" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobile-menu">
         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
           <path class="burger-open" d="M4 7h16M4 12h16M4 17h10" />
           <path class="burger-close hidden" d="M6 6l12 12M18 6L6 18" />
@@ -76,11 +77,12 @@
     </nav>
 
     <!-- Menu mobile -->
-    <div id="mobile-menu" class="md:hidden hidden px-4 pb-6 bg-nuit/95 backdrop-blur-lg border-b border-rose/10">
+    <div id="mobile-menu" class="lg:hidden hidden px-4 pb-6 bg-nuit/95 backdrop-blur-lg border-b border-rose/10">
       <ul class="flex flex-col gap-1 text-lg font-medium">
         <li><a href="#mission" class="block py-3 border-b border-rose/10">Mission AURORA</a></li>
         <li><a href="#equipage" class="block py-3 border-b border-rose/10">L'équipage</a></li>
         <li><a href="#galerie" class="block py-3 border-b border-rose/10">Galerie</a></li>
+        <li><a href="#journal" class="block py-3 border-b border-rose/10">Journal de bord</a></li>
         <li><a href="#apropos" class="block py-3 border-b border-rose/10">La cellule</a></li>
         <li class="pt-4"><a href="#contact" class="block text-center rounded-full bg-etoile text-nuit px-5 py-3 font-bold">Suivre la mission</a></li>
       </ul>
@@ -341,6 +343,33 @@
       </div>
     </dialog>
 
+    <!-- Journal de bord technique (données : /api/incidents, gestion : /admin) -->
+    <section id="journal" class="relative pb-24 md:pb-32">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="reveal flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div class="max-w-2xl">
+            <p class="text-sm uppercase tracking-[.25em] text-ciel mb-3">Journal de bord technique</p>
+            <h2 class="text-4xl md:text-5xl font-bold text-rose">Ce qui se passe à bord,<br class="hidden sm:block" /> en toute transparence</h2>
+            <p class="mt-5 text-lg text-rose/75">
+              Chaque incident signalé par l'Odyssey IV est publié ici, avec sa gravité et son suivi jusqu'à la résolution.
+              Les équipes du CCA et l'équipage travaillent ensemble sur chacun d'eux.
+            </p>
+          </div>
+          <dl id="journal-summary" class="flex gap-3 shrink-0" aria-live="polite"></dl>
+        </div>
+
+        <div class="reveal mt-10 flex flex-wrap gap-2" role="group" aria-label="Filtrer les incidents">
+          <button type="button" class="journal-filter" data-filter="all" aria-pressed="true">Tous</button>
+          <button type="button" class="journal-filter" data-filter="open" aria-pressed="false">En cours</button>
+          <button type="button" class="journal-filter" data-filter="resolu" aria-pressed="false">Résolus</button>
+        </div>
+
+        <ol id="journal-list" class="mt-6 space-y-4" aria-busy="true">
+          <li class="rounded-3xl menu-card p-6 text-rose/60">Réception des transmissions…</li>
+        </ol>
+      </div>
+    </section>
+
     <!-- À propos -->
     <section id="apropos" class="relative">
       <svg class="wave-top text-bordeaux" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
@@ -491,6 +520,7 @@
           <li><a href="#mission" class="text-rose/80 hover:text-etoile">Mission AURORA</a></li>
           <li><a href="#equipage" class="text-rose/80 hover:text-etoile">L'équipage</a></li>
           <li><a href="#galerie" class="text-rose/80 hover:text-etoile">Galerie</a></li>
+          <li><a href="#journal" class="text-rose/80 hover:text-etoile">Journal de bord</a></li>
           <li><a href="#apropos" class="text-rose/80 hover:text-etoile">La cellule</a></li>
         </ul>
       </nav>

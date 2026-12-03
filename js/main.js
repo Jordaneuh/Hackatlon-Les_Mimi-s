@@ -73,7 +73,7 @@
   burger.addEventListener('click', () => setMenu(menu.classList.contains('hidden')));
   menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
-  window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
+  window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
 
   /* ---------- Apparition au scroll ---------- */
   const reveals = document.querySelectorAll('.reveal');
@@ -225,6 +225,130 @@
       const y = e.clientY - track.getBoundingClientRect().top - rocket.offsetHeight / 2;
       scrollToRatio(y / travel(), 'smooth');
     });
+  }
+
+  /* ---------- Journal de bord technique ---------- */
+  const journalList = document.getElementById('journal-list');
+  if (journalList) {
+    const summary = document.getElementById('journal-summary');
+    const filters = [...document.querySelectorAll('.journal-filter')];
+    const SEV = { faible: 'Gravité faible', moyenne: 'Gravité moyenne', haute: 'Gravité haute' };
+    const ST = { detecte: 'Détecté', en_cours: 'En cours', resolu: 'Résolu' };
+    let incidents = [];
+    let filter = 'all';
+
+    // Crée un élément avec ses classes et son texte (jamais de HTML injecté)
+    const el = (tag, cls, text) => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    };
+    const fmt = (iso) => {
+      const d = new Date(iso);
+      const date = d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+      const time = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }).replace(':', ' h ');
+      return `${date} · ${time} UTC`;
+    };
+
+    const stat = (value, label, cls) => {
+      // dt (libellé) puis dd (valeur) dans le HTML, affichés valeur au-dessus
+      const box = el('div', `flex flex-col-reverse rounded-2xl px-4 py-3 text-center ${cls}`);
+      box.append(el('dt', 'text-xs uppercase tracking-widest opacity-80', label), el('dd', 'text-2xl font-bold', value));
+      return box;
+    };
+
+    const renderSummary = () => {
+      const open = incidents.filter((i) => i.status !== 'resolu').length;
+      summary.replaceChildren(
+        stat(String(open), 'en cours', open ? 'bg-etoile text-nuit' : 'menu-card text-rose'),
+        stat(String(incidents.length - open), 'résolus', 'menu-card text-ciel'),
+      );
+    };
+
+    const card = (inc) => {
+      const li = el('li', 'reveal visible');
+      const art = el('article', `incident rounded-3xl menu-card p-5 sm:p-6${inc.severity === 'haute' && inc.status !== 'resolu' ? ' is-critical' : ''}`);
+      art.setAttribute('aria-labelledby', `${inc.id}-title`);
+
+      const top = el('div', 'flex flex-wrap items-center gap-x-3 gap-y-2');
+      top.append(el('span', 'font-mono text-xs text-ciel/80', inc.id));
+      const time = el('time', 'text-sm text-rose/60', fmt(inc.detectedAt));
+      time.dateTime = inc.detectedAt;
+      top.append(time);
+      const badges = el('span', 'flex flex-wrap gap-2 sm:ml-auto');
+      badges.append(el('span', `badge sev-${inc.severity}`, SEV[inc.severity]), el('span', `badge st-${inc.status}`, ST[inc.status]));
+      top.append(badges);
+
+      const title = el('h3', 'mt-3 text-xl font-bold text-rose', inc.title);
+      title.id = `${inc.id}-title`;
+      const nature = el('p', 'mt-1 text-sm text-etoile', inc.nature);
+      const desc = el('p', 'mt-3 text-rose/80', inc.description);
+      art.append(top, title, nature, desc);
+
+      if (inc.resolution) {
+        const box = el('div', 'mt-4 rounded-2xl bg-nuit/40 p-4');
+        box.append(
+          el('p', 'text-xs uppercase tracking-widest text-ciel mb-1', inc.status === 'resolu' ? 'Résolution' : 'Action en cours'),
+          el('p', 'text-sm text-rose/85', inc.resolution),
+        );
+        art.append(box);
+      }
+
+      if (inc.history?.length) {
+        const det = el('details', 'mt-4');
+        const sum = el('summary', 'inline-flex items-center gap-2 text-sm font-medium text-ciel hover:text-etoile');
+        sum.append(el('span', null, `Historique (${inc.history.length} mise${inc.history.length > 1 ? 's' : ''} à jour)`));
+        const chev = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        chev.setAttribute('viewBox', '0 0 24 24');
+        chev.setAttribute('class', 'chev w-4 h-4');
+        chev.setAttribute('aria-hidden', 'true');
+        chev.innerHTML = '<path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
+        sum.append(chev);
+        const ol = el('ol', 'timeline mt-4 space-y-3');
+        [...inc.history].reverse().forEach((h) => {
+          const item = el('li', `t-${h.status}`);
+          const head = el('p', 'text-sm');
+          const t = el('time', 'text-rose/60', fmt(h.at));
+          t.dateTime = h.at;
+          head.append(t, document.createTextNode(' · '), el('span', 'font-bold text-rose', ST[h.status]));
+          item.append(head);
+          if (h.note) item.append(el('p', 'text-sm text-rose/75', h.note));
+          ol.append(item);
+        });
+        det.append(sum, ol);
+        art.append(det);
+      }
+      li.append(art);
+      return li;
+    };
+
+    const render = () => {
+      const shown = incidents.filter((i) => filter === 'all' || (filter === 'resolu' ? i.status === 'resolu' : i.status !== 'resolu'));
+      journalList.replaceChildren(
+        ...(shown.length ? shown.map(card) : [el('li', 'rounded-3xl menu-card p-6 text-rose/70', filter === 'open' ? 'Aucun incident en cours. Tout est nominal à bord.' : 'Aucun incident à afficher.')]),
+      );
+    };
+
+    filters.forEach((b) =>
+      b.addEventListener('click', () => {
+        filter = b.dataset.filter;
+        filters.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        render();
+      }),
+    );
+
+    fetch('/api/incidents', { headers: { accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((data) => {
+        incidents = data;
+        renderSummary();
+        render();
+      })
+      .catch(() => {
+        journalList.replaceChildren(el('li', 'rounded-3xl menu-card p-6 text-rose/70', 'Le journal est momentanément indisponible. Réessayez dans quelques instants.'));
+      })
+      .finally(() => journalList.setAttribute('aria-busy', 'false'));
   }
 
   document.getElementById('year').textContent = new Date().getFullYear();

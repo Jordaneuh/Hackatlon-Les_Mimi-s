@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin · Journal de bord – Les Mimi's</title>
+  <meta name="theme-color" content="#011627" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23011627'/%3E%3Cpath d='M16 5l2.6 8.4L27 16l-8.4 2.6L16 27l-2.6-8.4L5 16l8.4-2.6z' fill='%23FFE884'/%3E%3C/svg%3E" />
+  <link rel="preload" href="../assets/fonts/Pally-Variable.woff2" as="font" type="font/woff2" crossorigin />
+
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { bordeaux: '#741523', rose: '#FFD4E6', nuit: '#011627', ciel: '#B6EBFF', etoile: '#FFE884' },
+          fontFamily: { pally: ['Pally', 'system-ui', 'sans-serif'] },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    .field { display: grid; gap: .35rem; }
+    .field label { font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; color: rgba(182, 235, 255, .85); }
+    .input {
+      width: 100%; border-radius: .9rem; padding: .7rem .9rem;
+      background: rgba(1, 22, 39, .6); color: var(--rose);
+      border: 1px solid rgba(255, 212, 230, .2);
+    }
+    .input:focus { outline: none; border-color: var(--etoile); box-shadow: 0 0 0 3px rgba(255, 232, 132, .2); }
+    select.input option { background: var(--nuit); }
+    .btn { border-radius: 999px; padding: .65rem 1.3rem; font-weight: 700; transition: background .2s, color .2s, border-color .2s; }
+    .btn-primary { background: var(--etoile); color: var(--nuit); }
+    .btn-primary:hover { background: var(--rose); }
+    .btn-ghost { border: 1px solid rgba(255, 212, 230, .3); color: var(--rose); font-weight: 500; }
+    .btn-ghost:hover { border-color: var(--etoile); color: var(--etoile); }
+    .btn-danger { border: 1px solid rgba(255, 212, 230, .3); color: var(--rose); font-weight: 500; }
+    .btn-danger:hover { background: var(--rose); color: var(--bordeaux); }
+    .btn:disabled { opacity: .5; cursor: wait; }
+  </style>
+</head>
+
+<body class="grain font-pally min-h-screen">
+  <header class="border-b border-rose/10 bg-nuit/80 backdrop-blur sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="/" class="leading-tight">
+        <span class="block text-lg font-bold text-rose">Les Mimi's</span>
+        <span class="block text-[11px] uppercase tracking-[.2em] text-ciel/80">Admin · Journal de bord</span>
+      </a>
+      <div class="flex items-center gap-2">
+        <a href="/#journal" class="btn btn-ghost text-sm hidden sm:inline-block">Voir le site</a>
+        <button id="logout" type="button" class="btn btn-ghost text-sm" hidden>Se déconnecter</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+    <p id="flash" class="hidden mb-6 rounded-2xl px-4 py-3 text-sm font-medium" role="status" aria-live="polite"></p>
+
+    <!-- Connexion -->
+    <section id="login-view" class="max-w-md mx-auto mt-10" hidden>
+      <div class="rounded-3xl menu-card p-7 sm:p-8">
+        <h1 class="text-3xl font-bold text-rose">Accès réservé</h1>
+        <p class="mt-2 text-rose/70">Connectez-vous pour publier et mettre à jour les incidents du journal de bord.</p>
+        <form id="login-form" class="mt-6 grid gap-4">
+          <div class="field">
+            <label for="password">Mot de passe</label>
+            <input id="password" name="password" type="password" class="input" autocomplete="current-password" required />
+          </div>
+          <p id="login-error" class="text-sm text-rose" role="alert" hidden></p>
+          <button type="submit" class="btn btn-primary">Se connecter</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Tableau de bord -->
+    <section id="admin-view" hidden>
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p class="text-sm uppercase tracking-[.25em] text-ciel mb-2">Administration</p>
+          <h1 class="text-3xl md:text-4xl font-bold text-rose">Journal de bord technique</h1>
+        </div>
+        <button id="new-incident" type="button" class="btn btn-primary self-start sm:self-auto">+ Nouvel incident</button>
+      </div>
+
+      <div class="mt-8 grid lg:grid-cols-5 gap-8 items-start">
+        <!-- Liste -->
+        <div class="lg:col-span-2">
+          <h2 class="text-sm uppercase tracking-widest text-ciel/80 mb-3">Incidents publiés</h2>
+          <ul id="admin-list" class="space-y-3"></ul>
+        </div>
+
+        <!-- Formulaire -->
+        <form id="incident-form" class="lg:col-span-3 rounded-3xl menu-card p-6 sm:p-7 grid gap-5" novalidate>
+          <div class="flex items-center justify-between gap-3">
+            <h2 id="form-title" class="text-2xl font-bold text-etoile">Nouvel incident</h2>
+            <span id="form-id" class="font-mono text-sm text-ciel/80"></span>
+          </div>
+
+          <div class="field">
+            <label for="f-title">Titre</label>
+            <input id="f-title" name="title" class="input" maxlength="120" required placeholder="Ex. : Surchauffe du propulseur n°3" />
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div class="field">
+              <label for="f-nature">Nature</label>
+              <input id="f-nature" name="nature" class="input" maxlength="60" list="natures" required placeholder="Propulsion" />
+              <datalist id="natures">
+                <option value="Communications"></option>
+                <option value="Propulsion"></option>
+                <option value="Support vie"></option>
+                <option value="Navigation"></option>
+                <option value="Énergie"></option>
+                <option value="Structure"></option>
+                <option value="Médical"></option>
+                <option value="Informatique"></option>
+              </datalist>
+            </div>
+            <div class="field">
+              <label for="f-severity">Gravité</label>
+              <select id="f-severity" name="severity" class="input" required>
+                <option value="faible">Faible</option>
+                <option value="moyenne">Moyenne</option>
+                <option value="haute">Haute</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-status">Statut</label>
+              <select id="f-status" name="status" class="input" required>
+                <option value="detecte">Détecté</option>
+                <option value="en_cours">En cours</option>
+                <option value="resolu">Résolu</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="f-detected">Date et heure de détection (UTC, temps de mission)</label>
+            <input id="f-detected" name="detectedAt" type="datetime-local" class="input" required />
+          </div>
+
+          <div class="field">
+            <label for="f-description">Description</label>
+            <textarea id="f-description" name="description" class="input" rows="3" maxlength="2000" required placeholder="Ce qui s'est passé, et ce que ça implique pour l'équipage."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="f-resolution">Résolution / action en cours</label>
+            <textarea id="f-resolution" name="resolution" class="input" rows="2" maxlength="2000" placeholder="Ce qui est fait pour régler le problème."></textarea>
+          </div>
+
+          <fieldset class="rounded-2xl border border-rose/15 p-4 grid gap-4">
+            <legend class="px-2 text-sm font-bold text-rose">Mise à jour de l'historique</legend>
+            <p class="text-sm text-rose/60 -mt-1">Ajoutée automatiquement à l'historique si le statut change ou si vous écrivez une note.</p>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div class="field">
+                <label for="f-at">Date et heure (UTC)</label>
+                <input id="f-at" name="at" type="datetime-local" class="input" />
+              </div>
+              <div class="field">
+                <label for="f-note">Note</label>
+                <input id="f-note" name="note" class="input" maxlength="500" placeholder="Ex. : Pièce remplacée." />
+              </div>
+            </div>
+          </fieldset>
+
+          <p id="form-error" class="text-sm text-rose" role="alert" hidden></p>
+
+          <div class="flex flex-wrap gap-3">
+            <button id="submit-btn" type="submit" class="btn btn-primary">Publier l'incident</button>
+            <button id="cancel-edit" type="button" class="btn btn-ghost" hidden>Annuler</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="admin.js"></script>
+</body>
+</html>
