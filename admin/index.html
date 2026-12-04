@@ -170,6 +170,114 @@
         <div><button id="alert-save" type="submit" class="btn btn-primary">Enregistrer l'alerte</button></div>
       </form>
 
+      <!-- Suivi de l'EVA (page eva.html) -->
+      <form id="eva-form" class="mt-8 rounded-3xl menu-card p-6 sm:p-7 grid gap-5" novalidate>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold text-etoile">Suivi de l'EVA</h2>
+            <p class="text-sm text-rose/60">Page « EVA en direct ». Elle se met à jour toute seule chez les visiteurs toutes les 20 s.</p>
+          </div>
+          <a href="../eva.html" target="_blank" rel="noopener" class="btn btn-ghost text-sm">Voir la page</a>
+        </div>
+
+        <div class="grid sm:grid-cols-4 gap-4">
+          <div class="field">
+            <label for="e-status">Statut</label>
+            <select id="e-status" name="status" class="input">
+              <option value="preparation">En préparation</option>
+              <option value="en_cours">En cours</option>
+              <option value="terminee">Terminée</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="e-code">Code</label>
+            <input id="e-code" name="code" class="input" maxlength="20" />
+          </div>
+          <div class="field sm:col-span-2">
+            <label for="e-started">Début de la sortie (UTC)</label>
+            <input id="e-started" name="startedAt" type="datetime-local" class="input" />
+          </div>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="field">
+            <label for="e-title">Titre</label>
+            <input id="e-title" name="title" class="input" maxlength="140" />
+          </div>
+          <div class="field">
+            <label for="e-site">Lieu</label>
+            <input id="e-site" name="site" class="input" maxlength="80" />
+          </div>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="field">
+            <label for="e-crew">Astronautes en sortie (séparés par des virgules)</label>
+            <input id="e-crew" name="crew" class="input" maxlength="160" />
+          </div>
+          <div class="field">
+            <label for="e-objective">Objectif</label>
+            <input id="e-objective" name="objective" class="input" maxlength="1000" />
+          </div>
+        </div>
+
+        <!-- Nouvelle entrée du journal, avec position cliquée sur la carte -->
+        <fieldset class="rounded-2xl border border-rose/15 p-4 grid md:grid-cols-[minmax(0,1fr)_minmax(0,320px)] gap-4">
+          <legend class="px-2 text-sm font-bold text-rose">Nouvelle transmission</legend>
+          <div class="grid gap-4 content-start">
+            <div class="field">
+              <label for="e-update">Message (facultatif)</label>
+              <input id="e-update" name="update" class="input" maxlength="500" placeholder="Ex. : Échantillon n°2 prélevé sur la strate rouge." />
+            </div>
+            <div class="field">
+              <label for="e-at">Date et heure (UTC)</label>
+              <input id="e-at" name="at" type="datetime-local" class="input" />
+            </div>
+            <p class="text-sm text-rose/60">Position : <span id="e-pos" class="text-ciel">aucune (cliquez sur la carte)</span>
+              <button type="button" id="e-pos-clear" class="ml-2 underline text-rose/70" hidden>retirer</button></p>
+          </div>
+          <div>
+            <div id="e-map" class="eva-map cursor-crosshair" title="Cliquez pour placer l'équipage">
+              <img src="../assets/img/eva/secteur-7-800.webp" alt="Carte du secteur 7" width="800" height="500" />
+              <svg viewBox="0 0 100 62.5" preserveAspectRatio="none" aria-hidden="true"><circle id="e-marker" r="1.8" class="crew" visibility="hidden" /></svg>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Nouvel élément de la galerie : image ou relevé -->
+        <fieldset class="rounded-2xl border border-rose/15 p-4 grid gap-4">
+          <legend class="px-2 text-sm font-bold text-rose">Ajouter une image ou un relevé (facultatif)</legend>
+          <div class="grid sm:grid-cols-4 gap-4">
+            <div class="field">
+              <label for="m-kind">Type</label>
+              <select id="m-kind" class="input">
+                <option value="">Rien</option>
+                <option value="donnee">Relevé</option>
+                <option value="image">Image</option>
+              </select>
+            </div>
+            <div class="field sm:col-span-3">
+              <label for="m-title">Titre</label>
+              <input id="m-title" class="input" maxlength="100" placeholder="Ex. : Température au sol" />
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-4 gap-4" id="m-data-fields">
+            <div class="field"><label for="m-value">Valeur</label><input id="m-value" class="input" maxlength="20" placeholder="-38" /></div>
+            <div class="field"><label for="m-unit">Unité</label><input id="m-unit" class="input" maxlength="12" placeholder="°C" /></div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4" id="m-image-fields" hidden>
+            <div class="field"><label for="m-src">Chemin de l'image</label><input id="m-src" class="input" maxlength="300" placeholder="assets/img/eva/strate.webp" /></div>
+            <div class="field"><label for="m-caption">Légende</label><input id="m-caption" class="input" maxlength="200" /></div>
+          </div>
+        </fieldset>
+
+        <details class="text-sm">
+          <summary class="cursor-pointer font-bold text-ciel">Journal et éléments publiés (<span id="eva-count">0</span>)</summary>
+          <ul id="eva-items" class="mt-3 space-y-2"></ul>
+        </details>
+
+        <p id="eva-error" class="text-sm text-rose" role="alert" hidden></p>
+        <div><button id="eva-save" type="submit" class="btn btn-primary">Publier sur la page EVA</button></div>
+      </form>
+
       <div class="mt-8 grid lg:grid-cols-5 gap-8 items-start">
         <!-- Liste -->
         <div class="lg:col-span-2">

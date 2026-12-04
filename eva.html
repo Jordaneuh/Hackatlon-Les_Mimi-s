@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EVA en direct · Les Mimi's – Centre de Contrôle Aurora</title>
+  <meta name="description" content="Suivez en direct la sortie extravéhiculaire de l'équipage de l'Odyssey IV sur Kepler-452c : statut, position sur la carte du secteur 7, journal horodaté, images et relevés." />
+  <meta name="theme-color" content="#011627" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23011627'/%3E%3Cpath d='M16 5l2.6 8.4L27 16l-8.4 2.6L16 27l-2.6-8.4L5 16l8.4-2.6z' fill='%23FFE884'/%3E%3C/svg%3E" />
+  <link rel="preload" href="assets/fonts/Pally-Variable.woff2" as="font" type="font/woff2" crossorigin />
+
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { bordeaux: '#741523', rose: '#FFD4E6', nuit: '#011627', ciel: '#B6EBFF', etoile: '#FFE884' },
+          fontFamily: { pally: ['Pally', 'system-ui', 'sans-serif'] },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body class="grain font-pally min-h-screen">
+  <canvas id="stars" aria-hidden="true"></canvas>
+
+  <header class="sticky top-0 z-50 border-b border-rose/10 bg-nuit/80 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="index.html" class="leading-tight">
+        <span class="block text-lg font-bold text-rose">Les Mimi's</span>
+        <span class="block text-[11px] uppercase tracking-[.2em] text-ciel/80">Cellule com · CCA</span>
+      </a>
+      <div class="flex items-center gap-3">
+        <span class="live-pill" id="live-pill">Direct</span>
+        <a href="index.html" class="hidden sm:inline-flex rounded-full border border-rose/30 px-4 py-2 text-sm font-medium hover:border-etoile hover:text-etoile transition-colors">Retour au site</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Suivi de l'EVA (données : /api/eva, gestion : /admin) -->
+  <main class="relative z-10 eva" id="eva" data-status="en_cours">
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 md:pt-14">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div class="max-w-2xl">
+          <p class="text-sm uppercase tracking-[.25em] text-ciel mb-3">Suivi en direct · <span id="eva-code">EVA-01</span></p>
+          <h1 class="text-4xl md:text-5xl font-bold text-rose leading-tight" id="eva-title">Première sortie de reconnaissance</h1>
+          <p class="mt-4 text-lg text-rose/80" id="eva-objective"></p>
+        </div>
+
+        <!-- Tableau de bord : statut, chrono, équipage -->
+        <dl class="grid grid-cols-2 gap-3 shrink-0 lg:w-[380px]">
+          <div class="eva-stat col-span-2">
+            <dt>Statut</dt>
+            <dd><span class="eva-status" id="eva-status">En cours</span></dd>
+          </div>
+          <div class="eva-stat">
+            <dt id="eva-clock-label">Temps écoulé</dt>
+            <dd class="eva-clock" id="eva-clock">--:--:--</dd>
+          </div>
+          <div class="eva-stat">
+            <dt>Lieu</dt>
+            <dd id="eva-site">Site Delta · Secteur 7</dd>
+          </div>
+          <div class="eva-stat col-span-2">
+            <dt>En sortie</dt>
+            <dd id="eva-crew" class="flex flex-wrap gap-2 mt-1"></dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 mt-10 grid lg:grid-cols-5 gap-6 items-start">
+      <!-- Carte du secteur 7 -->
+      <figure class="lg:col-span-3 rounded-3xl menu-card p-3 sm:p-4">
+        <div class="eva-map" id="eva-map">
+          <img src="assets/img/eva/secteur-7-800.webp" srcset="assets/img/eva/secteur-7-800.webp 800w, assets/img/eva/secteur-7-1600.webp 1600w"
+            sizes="(min-width: 1024px) 640px, 100vw" width="1600" height="1000" alt="Carte en relief du secteur 7 : une vallée traversée par un fleuve en méandre, entourée de reliefs en strates et de plateaux." />
+          <svg viewBox="0 0 100 62.5" preserveAspectRatio="none" aria-hidden="true" id="eva-overlay"></svg>
+        </div>
+        <figcaption class="mt-3 px-1 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm text-rose/70">
+          <span>Carte du secteur 7 · <span class="text-ciel" id="eva-pos">position en attente</span></span>
+          <span class="flex flex-wrap gap-4">
+            <span class="legend"><i class="lg-crew"></i>Équipage</span>
+            <span class="legend"><i class="lg-base"></i>Module</span>
+            <span class="legend"><i class="lg-target"></i>Site Delta</span>
+          </span>
+        </figcaption>
+      </figure>
+
+      <!-- Fil de mises à jour horodaté -->
+      <div class="lg:col-span-2 rounded-3xl menu-card p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="text-xl font-bold text-rose">Journal de l'EVA</h2>
+          <span class="text-xs text-rose/60" id="eva-refresh" aria-live="polite"></span>
+        </div>
+        <ol id="eva-log" class="timeline eva-log mt-5 space-y-4 text-sm" aria-busy="true">
+          <li class="text-rose/60">Réception des transmissions…</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Images et données reçues au fur et à mesure -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 mt-14 pb-24">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p class="text-sm uppercase tracking-[.25em] text-ciel mb-2">Depuis la surface</p>
+          <h2 class="text-3xl md:text-4xl font-bold text-rose">Images et relevés</h2>
+        </div>
+        <p class="text-sm text-rose/60">Ajoutés au fil des transmissions de l'équipage.</p>
+      </div>
+      <ul id="eva-media" class="eva-media mt-8"></ul>
+    </section>
+  </main>
+
+  <footer class="relative z-10 border-t border-rose/10 bg-nuit/80">
+    <p class="max-w-6xl mx-auto px-4 sm:px-6 py-5 text-xs text-rose/50 flex flex-col sm:flex-row gap-2 justify-between">
+      <span>Les Mimi's · Cellule com du CCA</span>
+      <span>Heures en temps universel (UTC), temps de mission.</span>
+    </p>
+  </footer>
+
+  <script src="js/eva.js"></script>
+</body>
+</html>

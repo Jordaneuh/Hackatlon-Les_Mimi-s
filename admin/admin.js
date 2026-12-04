@@ -66,8 +66,127 @@
     adminView.hidden = false;
     logoutBtn.hidden = false;
     resetForm();
-    await Promise.all([refresh(), loadAlert()]);
+    await Promise.all([refresh(), loadAlert(), loadEva()]);
   }
+
+  /* ---------- Suivi de l'EVA ---------- */
+  const evaForm = $('eva-form');
+  let evaPos = null; // { x, y } en % de la carte
+  const marker = $('e-marker');
+
+  function setPos(p) {
+    evaPos = p;
+    marker.setAttribute('visibility', p ? 'visible' : 'hidden');
+    if (p) {
+      marker.setAttribute('cx', p.x);
+      marker.setAttribute('cy', (p.y / 100) * 62.5);
+    }
+    $('e-pos').textContent = p ? `${p.x} % / ${p.y} %` : 'aucune (cliquez sur la carte)';
+    $('e-pos-clear').hidden = !p;
+  }
+  $('e-map').addEventListener('click', (ev) => {
+    const r = ev.currentTarget.getBoundingClientRect();
+    const round = (v) => Math.round(Math.min(100, Math.max(0, v)) * 10) / 10;
+    setPos({ x: round(((ev.clientX - r.left) / r.width) * 100), y: round(((ev.clientY - r.top) / r.height) * 100) });
+  });
+  $('e-pos-clear').addEventListener('click', () => setPos(null));
+  $('m-kind').addEventListener('change', () => {
+    $('m-image-fields').hidden = $('m-kind').value !== 'image';
+    $('m-data-fields').hidden = $('m-kind').value === 'image';
+  });
+
+  function fillEva(e) {
+    $('e-status').value = e.status;
+    $('e-code').value = e.code || '';
+    $('e-started').value = toInput(e.startedAt);
+    $('e-title').value = e.title || '';
+    $('e-site').value = e.site || '';
+    $('e-crew').value = e.crew || '';
+    $('e-objective').value = e.objective || '';
+    $('e-update').value = '';
+    // Heure proposée : 10 min après la dernière entrée (l'EVA suit son propre fil horaire)
+    const latest = [...e.updates, ...e.media].map((i) => i.at).sort().pop() || e.startedAt;
+    $('e-at').value = latest ? toInput(new Date(Date.parse(latest) + 10 * 60e3).toISOString()) : missionNow();
+    ['m-title', 'm-value', 'm-unit', 'm-src', 'm-caption'].forEach((id) => ($(id).value = ''));
+    $('m-kind').value = '';
+    $('m-kind').dispatchEvent(new Event('change'));
+    setPos(null);
+    const items = [
+      ...e.updates.map((u) => ({ kind: 'log', id: u.id, at: u.at, text: u.text + (typeof u.x === 'number' ? ` (position ${u.x} % / ${u.y} %)` : '') })),
+      ...e.media.map((m) => ({ kind: 'media', id: m.id, at: m.at, text: m.kind === 'image' ? `Image : ${m.title} (${m.src})` : `Relevé : ${m.title} = ${m.value} ${m.unit}` })),
+    ].sort((a, b) => b.at.localeCompare(a.at));
+    $('eva-count').textContent = items.length;
+    $('eva-items').replaceChildren(
+      ...items.map((it) => {
+        const li = el('li', 'flex items-start justify-between gap-3 rounded-xl border border-rose/10 p-3');
+        const txt = el('div');
+        txt.append(el('p', 'text-xs text-ciel/80', `${it.id} · ${fmt(it.at)} UTC`), el('p', 'text-rose/85', it.text));
+        const del = el('button', 'btn btn-danger text-xs py-1 px-3 shrink-0', 'Retirer');
+        del.type = 'button';
+        del.addEventListener('click', async () => {
+          if (!confirm(`Retirer ${it.id} de la page EVA ?`)) return;
+          try {
+            fillEva(await api(`eva/${it.kind}/${it.id}`, { method: 'DELETE' }));
+            notify(`${it.id} retiré.`);
+          } catch (err) {
+            notify(err.message, false);
+          }
+        });
+        li.append(txt, del);
+        return li;
+      }),
+    );
+  }
+
+  async function loadEva() {
+    try {
+      fillEva(await api('eva'));
+    } catch (e) {
+      notify(e.message, false);
+    }
+  }
+
+  evaForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errBox = $('eva-error');
+    errBox.hidden = true;
+    const body = {
+      status: $('e-status').value,
+      code: $('e-code').value,
+      startedAt: fromInput($('e-started').value),
+      title: $('e-title').value,
+      site: $('e-site').value,
+      crew: $('e-crew').value,
+      objective: $('e-objective').value,
+      update: $('e-update').value,
+      at: fromInput($('e-at').value),
+    };
+    if (evaPos) {
+      if (!body.update.trim()) {
+        errBox.textContent = 'Écrivez un message pour accompagner la nouvelle position.';
+        errBox.hidden = false;
+        return;
+      }
+      Object.assign(body, evaPos);
+    }
+    const kind = $('m-kind').value;
+    if (kind) {
+      body.media = kind === 'image'
+        ? { kind, title: $('m-title').value, src: $('m-src').value, caption: $('m-caption').value }
+        : { kind, title: $('m-title').value, value: $('m-value').value, unit: $('m-unit').value };
+    }
+    const btn = $('eva-save');
+    btn.disabled = true;
+    try {
+      fillEva(await api('eva', { method: 'PUT', body }));
+      notify('Page EVA mise à jour.');
+    } catch (err) {
+      errBox.textContent = err.message;
+      errBox.hidden = false;
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   /* ---------- Alerte de veille ---------- */
   const alertForm = $('alert-form');

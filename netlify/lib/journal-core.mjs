@@ -1,12 +1,16 @@
 // API du journal de bord : lecture publique, écriture réservée à l'admin.
 // Le stockage et les variables d'environnement sont injectés (voir netlify/functions/api.mjs).
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
-import { SEED, SEED_ALERT } from './seed.mjs';
+import { SEED, SEED_ALERT, SEED_EVA } from './seed.mjs';
 
 const SEVERITIES = ['faible', 'moyenne', 'haute'];
 const STATUSES = ['detecte', 'en_cours', 'resolu'];
 const LEVELS = ['veille', 'anomalie', 'critique', 'clos'];
 const VISIBILITIES = ['confidentiel', 'public'];
+const EVA_STATUSES = ['preparation', 'en_cours', 'terminee'];
+const MEDIA_KINDS = ['image', 'donnee'];
+// Images : chemin du site (assets/…) ou adresse https, sans caractères qui casseraient l'attribut
+const SAFE_SRC = /^(assets\/|https:\/\/)[^\s"'<>]+$/;
 const COOKIE = 'mimis_admin';
 const SESSION_HOURS = 8;
 const MAX_FAILS = 5; // tentatives de connexion ratées avant blocage
@@ -281,6 +285,105 @@ export function createApi({ getStore, env }) {
     return json(alertView(a, true));
   }
 
+  /* ---------- Suivi de l'EVA ---------- */
+  const loadEva = async () => {
+    const data = await journal().get('eva', { type: 'json' });
+    return data && typeof data === 'object' && !Array.isArray(data) ? data : structuredClone(SEED_EVA);
+  };
+  const saveEva = (e) => journal().setJSON('eva', e);
+  const evaView = (e) => ({
+    ...e,
+    updates: [...e.updates].sort((a, b) => b.at.localeCompare(a.at)),
+    media: [...e.media].sort((a, b) => b.at.localeCompare(a.at)),
+  });
+  const nextNum = (list, prefix) =>
+    `${prefix}-${String(list.reduce((m, i) => Math.max(m, parseInt(String(i.id).replace(/\D/g, ''), 10) || 0), 0) + 1).padStart(3, '0')}`;
+  const pct = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100 ? Math.round(v * 10) / 10 : null);
+
+  async function updateEva(req) {
+    const body = await readBody(req);
+    if (!body) return json({ error: 'Requête invalide.' }, 400);
+    const e = await loadEva();
+    const errors = [];
+    const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : null);
+    for (const [key, max] of [['code', 20], ['title', 140], ['site', 80], ['objective', 1000], ['crew', 160]]) {
+      if (body[key] === undefined) continue;
+      const v = str(body[key], max);
+      if (v === null) errors.push(key);
+      else e[key] = v;
+    }
+    const at = body.at !== undefined ? toIso(body.at) : new Date().toISOString();
+    if (!at) errors.push('at');
+    if (body.startedAt !== undefined) {
+      const iso = toIso(body.startedAt);
+      if (iso) e.startedAt = iso;
+      else errors.push('startedAt');
+    }
+    const prevStatus = e.status;
+    if (body.status !== undefined) {
+      if (EVA_STATUSES.includes(body.status)) e.status = body.status;
+      else errors.push('status');
+    }
+    // Nouvelle entrée du fil, avec position facultative sur la carte
+    let log = null;
+    if (body.update !== undefined && body.update !== '') {
+      const text = str(body.update, 500);
+      if (!text) errors.push('update');
+      else {
+        log = { text };
+        if (body.x !== undefined || body.y !== undefined) {
+          const x = pct(body.x);
+          const y = pct(body.y);
+          if (x === null || y === null) errors.push('position');
+          else Object.assign(log, { x, y });
+        }
+      }
+    }
+    // Nouvel élément de la galerie : une image ou une valeur mesurée
+    let media = null;
+    if (body.media && typeof body.media === 'object') {
+      const m = body.media;
+      const title = str(m.title, 100);
+      if (!MEDIA_KINDS.includes(m.kind) || !title) errors.push('media');
+      else if (m.kind === 'image') {
+        const src = str(m.src, 300);
+        if (!src || !SAFE_SRC.test(src)) errors.push('media.src');
+        else media = { kind: 'image', title, src, caption: str(m.caption, 200) || '' };
+      } else {
+        const value = str(m.value, 20);
+        if (!value) errors.push('media.value');
+        else media = { kind: 'donnee', title, value, unit: str(m.unit, 12) || '' };
+      }
+    }
+    if (errors.length) return json({ error: 'Champs invalides.', fields: errors }, 400);
+
+    if (log) e.updates.push({ id: nextNum(e.updates, 'LOG'), at, ...log });
+    if (media) e.media.push({ id: nextNum(e.media, 'MED'), at, ...media });
+    if (prevStatus !== e.status) {
+      if (e.status === 'en_cours') {
+        e.startedReal = new Date().toISOString(); // fait tourner le chrono en direct sur la page
+        e.endedAt = null;
+        if (!log) e.updates.push({ id: nextNum(e.updates, 'LOG'), at, text: 'Début de la sortie extravéhiculaire.' });
+      }
+      if (e.status === 'terminee') {
+        e.endedAt = at;
+        if (!log) e.updates.push({ id: nextNum(e.updates, 'LOG'), at, text: "Fin de l'EVA. Retour de l'équipage dans le module." });
+      }
+    }
+    await saveEva(e);
+    return json(evaView(e));
+  }
+
+  async function deleteEvaItem(kind, id) {
+    const e = await loadEva();
+    const key = kind === 'log' ? 'updates' : 'media';
+    const rest = e[key].filter((i) => i.id !== id);
+    if (rest.length === e[key].length) return json({ error: 'Élément introuvable.' }, 404);
+    e[key] = rest;
+    await saveEva(e);
+    return json(evaView(e));
+  }
+
   async function deleteIncident(id) {
     const list = await load();
     const rest = list.filter((i) => i.id !== id);
@@ -296,6 +399,7 @@ export function createApi({ getStore, env }) {
       if (path === 'incidents' && method === 'GET') return json(sorted(await load()));
       if (path === 'session' && method === 'GET') return json({ authenticated: isAdmin(req) });
       if (path === 'alerte' && method === 'GET') return json(alertView(await loadAlert(), isAdmin(req)));
+      if (path === 'eva' && method === 'GET') return json(evaView(await loadEva()));
 
       // Toutes les autres routes modifient quelque chose : même origine obligatoire
       if (method !== 'GET' && !sameOrigin(req)) return json({ error: 'Origine refusée.' }, 403);
@@ -308,6 +412,13 @@ export function createApi({ getStore, env }) {
         if (!isAdmin(req)) return json({ error: 'Connexion requise.' }, 401);
         if (!alertMatch[1] && method === 'PUT') return await updateAlert(req);
         if (alertMatch[1] && method === 'DELETE') return await deleteAlertUpdate(alertMatch[1]);
+        return json({ error: 'Méthode non autorisée.' }, 405);
+      }
+      const evaMatch = path.match(/^eva(?:\/(log|media)\/((?:LOG|MED)-\d{3,}))?$/);
+      if (evaMatch) {
+        if (!isAdmin(req)) return json({ error: 'Connexion requise.' }, 401);
+        if (!evaMatch[1] && method === 'PUT') return await updateEva(req);
+        if (evaMatch[1] && method === 'DELETE') return await deleteEvaItem(evaMatch[1], evaMatch[2]);
         return json({ error: 'Méthode non autorisée.' }, 405);
       }
       const match = path.match(/^incidents(?:\/(INC-\d{3,}))?$/);

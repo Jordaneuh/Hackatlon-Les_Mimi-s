@@ -86,3 +86,27 @@ export const SEED_ALERT = {
     { id: 'MAJ-002', at: '2079-03-12T16:10:00.000Z', text: "Le signal se répète toutes les 47 secondes. L'hypothèse d'un écho de l'antenne est écartée." },
   ],
 };
+
+// Suivi de l'EVA (sortie extravéhiculaire). Positions x / y en % de la carte du secteur 7.
+export const SEED_EVA = {
+  code: 'EVA-01',
+  title: 'Première sortie de reconnaissance',
+  site: 'Site Delta · Secteur 7',
+  objective:
+    "Rejoindre l'affleurement du site Delta, prélever des échantillons de roche stratifiée et installer une balise de mesure.",
+  crew: 'Lt. A. Laurent, Spc. T. Wong',
+  status: 'en_cours',
+  startedAt: '2079-03-12T19:05:00.000Z',
+  endedAt: null,
+  startedReal: null,
+  updates: [
+    { id: 'LOG-001', at: '2079-03-12T19:05:00.000Z', text: "Sas ouvert. Laurent et Wong posent le pied sur Kepler-452c.", x: 16, y: 74 },
+    { id: 'LOG-002', at: '2079-03-12T19:24:00.000Z', text: 'Traversée du lit asséché, sol stable. Rythme cardiaque normal pour les deux astronautes.', x: 33, y: 62 },
+    { id: 'LOG-003', at: '2079-03-12T19:51:00.000Z', text: "Arrivée au pied de l'affleurement. Premiers clichés des strates.", x: 52, y: 47 },
+  ],
+  media: [
+    { id: 'MED-001', at: '2079-03-12T19:24:00.000Z', kind: 'donnee', title: 'Température au sol', value: '-38', unit: '°C' },
+    { id: 'MED-002', at: '2079-03-12T19:40:00.000Z', kind: 'donnee', title: 'Distance parcourue', value: '1,2', unit: 'km' },
+    { id: 'MED-003', at: '2079-03-12T19:51:00.000Z', kind: 'donnee', title: "Réserve d'oxygène (Wong)", value: '81', unit: '%' },
+  ],
+};
