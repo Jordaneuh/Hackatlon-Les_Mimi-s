@@ -1,8 +1,11 @@
 // Commun aux pages du « Dossier secteur 7 » : ciel étoilé léger + page courante dans la navigation.
 (() => {
-  const here = location.pathname.split('/').pop() || 'index.html';
+  // Netlify peut servir et réécrire les liens sans « .html » (/decodeur) : on compare des noms normalisés
+  const norm = (p) => p.split(/[?#]/)[0].split('/').pop().replace(/\.html$/, '') || 'index';
+  const here = norm(location.pathname);
   document.querySelectorAll('.dossier-nav a').forEach((a) => {
-    if (a.getAttribute('href') === here) {
+    const href = a.getAttribute('href');
+    if (!href.includes('#') && norm(href) === here) {
       a.setAttribute('aria-current', 'page');
       a.scrollIntoView({ block: 'nearest', inline: 'center' });
     }
