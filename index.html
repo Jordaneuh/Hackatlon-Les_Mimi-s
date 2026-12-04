@@ -85,6 +85,7 @@
       </a>
 
       <ul class="hidden lg:flex items-center gap-6 text-sm font-medium">
+        <li><a href="#pulsation" class="nav-link hover:text-etoile transition-colors">Le signal</a></li>
         <li><a href="#mission" class="nav-link hover:text-etoile transition-colors">Mission AURORA</a></li>
         <li><a href="#equipage" class="nav-link hover:text-etoile transition-colors">L'équipage</a></li>
         <li><a href="#galerie" class="nav-link hover:text-etoile transition-colors">Galerie</a></li>
@@ -105,6 +106,7 @@
     <!-- Menu mobile -->
     <div id="mobile-menu" class="lg:hidden hidden px-4 pb-6 bg-nuit/95 backdrop-blur-lg border-b border-rose/10">
       <ul class="flex flex-col gap-1 text-lg font-medium">
+        <li><a href="#pulsation" class="block py-3 border-b border-rose/10">Le signal</a></li>
         <li><a href="#mission" class="block py-3 border-b border-rose/10">Mission AURORA</a></li>
         <li><a href="#equipage" class="block py-3 border-b border-rose/10">L'équipage</a></li>
         <li><a href="#galerie" class="block py-3 border-b border-rose/10">Galerie</a></li>
@@ -239,6 +241,96 @@
             </details>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- Module de visualisation du signal de la structure cristalline (js/signal.js).
+         La pulsation est calculée depuis l'horloge de mission (heure réelle transposée en 2079) :
+         tous les visiteurs voient la même pulsation au même moment. -->
+    <section id="pulsation" class="pulse-mod relative py-20 md:py-28" aria-labelledby="pulsation-titre">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="max-w-3xl reveal">
+          <p class="text-sm uppercase tracking-[.25em] text-ciel mb-3">Observation en cours · Secteur 7</p>
+          <h2 id="pulsation-titre" class="text-4xl md:text-5xl font-bold text-rose leading-tight">Le signal de la structure cristalline</h2>
+          <p class="mt-5 text-lg text-rose/75">
+            Depuis le 12 mars 2079, une structure cristalline repérée dans le secteur 7 émet une pulsation radio
+            toutes les 47 secondes. Ce module reconstitue le signal tel qu'il est reçu par l'Odyssey IV, au même rythme.
+          </p>
+        </div>
+
+        <div class="pulse-card reveal mt-10 rounded-[2rem] p-4 sm:p-6 md:p-8 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)] gap-6 lg:gap-8">
+          <!-- Visualisation -->
+          <div class="min-w-0">
+            <div class="pulse-stage" id="pulse-stage">
+              <canvas id="pulse-crystal" aria-hidden="true"></canvas>
+              <div class="pulse-next" aria-hidden="true">
+                <span>Prochaine pulsation</span>
+                <strong id="pulse-next">--,- s</strong>
+              </div>
+              <span class="pulse-mode" id="pulse-mode">Direct</span>
+            </div>
+
+            <div class="pulse-scope mt-4" id="pulse-scope">
+              <canvas id="pulse-trace" role="img" aria-label="Tracé de l'intensité du signal dans le temps : un pic toutes les 47 secondes."></canvas>
+              <div class="pulse-tip" id="pulse-tip" hidden></div>
+            </div>
+            <p class="mt-2 flex flex-wrap justify-between gap-x-4 text-xs text-rose/55">
+              <span>Intensité relative reçue · <span id="pulse-window-label">3 dernières minutes</span></span>
+              <span class="hidden sm:inline">Survolez le tracé pour lire une valeur</span>
+            </p>
+
+            <!-- Interactions : pause, vitesse, zoom -->
+            <div class="pulse-controls mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm">
+              <button type="button" class="pulse-btn is-main" id="pulse-play" aria-pressed="false">Pause</button>
+              <div class="flex items-center gap-2" role="group" aria-label="Vitesse de lecture">
+                <span class="text-rose/60">Vitesse</span>
+                <button type="button" class="pulse-btn" data-speed="1" aria-pressed="true">×1</button>
+                <button type="button" class="pulse-btn" data-speed="4" aria-pressed="false">×4</button>
+                <button type="button" class="pulse-btn" data-speed="12" aria-pressed="false">×12</button>
+              </div>
+              <div class="flex items-center gap-2" role="group" aria-label="Fenêtre d'observation (zoom)">
+                <span class="text-rose/60">Fenêtre</span>
+                <button type="button" class="pulse-btn" data-window="60" aria-pressed="false">1 min</button>
+                <button type="button" class="pulse-btn" data-window="180" aria-pressed="true">3 min</button>
+                <button type="button" class="pulse-btn" data-window="600" aria-pressed="false">10 min</button>
+              </div>
+              <button type="button" class="pulse-btn" id="pulse-live" hidden>Revenir au direct</button>
+            </div>
+          </div>
+
+          <!-- Données clés en direct -->
+          <div class="flex flex-col gap-4">
+            <dl class="grid grid-cols-2 lg:grid-cols-1 gap-3">
+              <div class="pulse-stat col-span-2 lg:col-span-1">
+                <dt>Pulsations reçues depuis la détection</dt>
+                <dd class="pulse-count" id="pulse-count">0</dd>
+                <p class="text-xs text-rose/55 mt-1">Depuis le 12 mars 2079 · 15 h 37 UTC</p>
+              </div>
+              <div class="pulse-stat">
+                <dt>Fréquence mesurée</dt>
+                <dd><span id="pulse-freq">8,4120</span> <small>GHz</small></dd>
+                <p class="text-xs text-rose/55 mt-1">Bande X</p>
+              </div>
+              <div class="pulse-stat">
+                <dt>Intensité relative</dt>
+                <dd><span id="pulse-int">0</span> <small>%</small></dd>
+                <div class="pulse-meter" aria-hidden="true"><span id="pulse-meter"></span></div>
+              </div>
+              <div class="pulse-stat col-span-2 lg:col-span-1">
+                <dt>Période</dt>
+                <dd>47,0 <small>s</small> <span class="text-xs font-medium text-rose/55">· écart mesuré &lt; 0,1 s</span></dd>
+              </div>
+            </dl>
+
+            <!-- Protocole NOVA : ce qui est établi / ce qui ne l'est pas -->
+            <div class="pulse-nova">
+              <p class="text-xs font-bold uppercase tracking-[.18em] text-etoile">Protocole NOVA</p>
+              <p class="mt-2 text-sm text-rose/80"><strong class="text-ciel">Établi&nbsp;:</strong> un signal régulier, reçu toutes les 47&nbsp;secondes depuis la structure.</p>
+              <p class="mt-1 text-sm text-rose/80"><strong class="text-ciel">Non établi&nbsp;:</strong> son origine et sa nature. Aucune hypothèse n'est privilégiée à ce stade&nbsp;; les analyses se poursuivent.</p>
+            </div>
+          </div>
+        </div>
+        <p class="sr-only" aria-live="polite" id="pulse-announce"></p>
       </div>
     </section>
 
@@ -609,6 +701,7 @@
       <nav aria-label="Navigation du pied de page">
         <p class="text-xs uppercase tracking-widest text-ciel/70 mb-3">Navigation</p>
         <ul class="space-y-2 text-sm">
+          <li><a href="#pulsation" class="text-rose/80 hover:text-etoile">Le signal</a></li>
           <li><a href="#mission" class="text-rose/80 hover:text-etoile">Mission AURORA</a></li>
           <li><a href="#equipage" class="text-rose/80 hover:text-etoile">L'équipage</a></li>
           <li><a href="#galerie" class="text-rose/80 hover:text-etoile">Galerie</a></li>
@@ -640,5 +733,6 @@
   </button>
 
   <script src="js/main.js"></script>
+  <script src="js/signal.js"></script>
 </body>
 </html>

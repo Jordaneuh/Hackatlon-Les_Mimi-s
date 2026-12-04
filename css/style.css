@@ -638,6 +638,65 @@ html.signal-degrade { scroll-padding-top: 7.5rem; }
 .corrupt { color: var(--etoile); text-shadow: 1px 0 rgba(116, 21, 35, .9); }
 
 /* Accessibilité : mouvement réduit */
+/* ==========================================================================
+   Signal de la structure cristalline (#pulsation, js/signal.js)
+   ========================================================================== */
+.pulse-card {
+  position: relative; overflow: hidden;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(182, 235, 255, .1), transparent 50%),
+    radial-gradient(circle at 100% 100%, rgba(255, 232, 132, .08), transparent 45%),
+    rgba(255, 212, 230, .05);
+  border: 1px solid rgba(182, 235, 255, .2);
+}
+.pulse-stage {
+  position: relative; aspect-ratio: 16 / 9; border-radius: 1.5rem; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 60%, rgba(116, 21, 35, .35), rgba(1, 22, 39, .85) 70%);
+  border: 1px solid rgba(255, 212, 230, .1);
+}
+@media (max-width: 639px) { .pulse-stage { aspect-ratio: 4 / 3; } .pulse-scope { height: 120px; } }
+.pulse-stage canvas, .pulse-scope canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pulse-next { position: absolute; right: 1rem; bottom: .9rem; text-align: right; line-height: 1.15; }
+.pulse-next span { display: block; font-size: .7rem; text-transform: uppercase; letter-spacing: .14em; color: rgba(182, 235, 255, .75); }
+.pulse-next strong { font-size: clamp(1.2rem, 4vw, 1.7rem); color: var(--etoile); font-variant-numeric: tabular-nums; }
+.pulse-mode {
+  position: absolute; left: 1rem; top: .9rem; display: inline-flex; align-items: center; gap: .45rem;
+  padding: .25rem .7rem; border-radius: 999px; font-size: .75rem; font-weight: 700;
+  background: rgba(1, 22, 39, .7); color: var(--rose); border: 1px solid rgba(255, 212, 230, .25);
+}
+.pulse-mode::before { content: ''; width: .45rem; height: .45rem; border-radius: 50%; background: rgba(255, 212, 230, .5); }
+.pulse-mode.is-live { background: var(--rose); color: var(--bordeaux); border-color: var(--rose); }
+.pulse-mode.is-live::before { background: var(--bordeaux); animation: blink 1s ease-in-out infinite; }
+
+.pulse-scope {
+  position: relative; height: 150px; border-radius: 1rem; cursor: crosshair; touch-action: pan-y;
+  background: rgba(1, 22, 39, .55); border: 1px solid rgba(255, 212, 230, .1);
+}
+.pulse-tip {
+  position: absolute; top: -2.1rem; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
+  padding: .25rem .6rem; border-radius: .6rem; font-size: .75rem; font-weight: 600;
+  background: var(--etoile); color: var(--nuit);
+}
+
+.pulse-btn {
+  min-height: 2.25rem; padding: .35rem .85rem; border-radius: 999px; font-weight: 600;
+  border: 1px solid rgba(255, 212, 230, .25); color: var(--rose); transition: border-color .2s, background-color .2s, color .2s;
+}
+.pulse-btn:hover { border-color: var(--etoile); color: var(--etoile); }
+.pulse-btn[aria-pressed="true"] { background: var(--ciel); border-color: var(--ciel); color: var(--nuit); }
+.pulse-btn.is-main { background: var(--etoile); border-color: var(--etoile); color: var(--nuit); min-width: 6.5rem; }
+.pulse-btn.is-main:hover { background: var(--rose); border-color: var(--rose); color: var(--nuit); }
+.pulse-btn:focus-visible { outline: 2px solid var(--etoile); outline-offset: 2px; }
+
+.pulse-stat { padding: .9rem 1rem; border-radius: 1.1rem; background: rgba(1, 22, 39, .45); border: 1px solid rgba(255, 212, 230, .1); }
+.pulse-stat dt { font-size: .72rem; text-transform: uppercase; letter-spacing: .14em; color: rgba(182, 235, 255, .75); }
+.pulse-stat dd { margin-top: .25rem; font-size: 1.5rem; font-weight: 700; color: var(--rose); font-variant-numeric: tabular-nums; }
+.pulse-stat dd small { font-size: .85rem; font-weight: 600; color: rgba(255, 212, 230, .65); }
+.pulse-count { font-size: clamp(1.8rem, 6vw, 2.4rem) !important; color: var(--etoile) !important; }
+.pulse-meter { margin-top: .5rem; height: .35rem; border-radius: 999px; background: rgba(182, 235, 255, .12); overflow: hidden; }
+.pulse-meter span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--ciel), var(--etoile)); }
+.pulse-nova { padding: 1rem 1.1rem; border-radius: 1.1rem; border: 1px dashed rgba(255, 232, 132, .4); background: rgba(255, 232, 132, .04); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal { opacity: 1; transform: none; }
