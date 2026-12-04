@@ -12,7 +12,7 @@
   const PERIOD = 47; // secondes
   const RISE = 0.35; // montée du pic (s)
   const DISCOVERY = Date.parse('2079-03-12T15:37:00Z');
-  const C = { rose: '#FFD4E6', ciel: '#B6EBFF', etoile: '#FFE884', nuit: '#011627', bordeaux: '#741523' };
+  const C = { ciel: '#B6EBFF', etoile: '#FFE884' };
   const nf = new Intl.NumberFormat('fr-FR');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -66,7 +66,7 @@
     setPressed(speedBtns, (b) => +b.dataset.speed === v);
     syncControls();
   }
-  function goLive() { viewT = liveNow(); paused = false; setSpeed(1); }
+  function goLive() { viewT = liveNow(); setSpeed(1); }
   function syncControls() {
     playBtn.textContent = paused ? 'Reprendre' : 'Pause';
     playBtn.setAttribute('aria-pressed', String(paused));
@@ -237,7 +237,6 @@
     const lag = Math.round((liveNow() - viewT) / 1000);
     out.mode.textContent = live ? 'Direct' : paused ? 'En pause' : speed > 1 ? `Relecture ×${speed}` : `Différé −${fmtAgo(lag)}`;
     out.mode.classList.toggle('is-live', live);
-    liveBtn.hidden = live;
     if (count > lastCount && live) out.announce.textContent = `Pulsation n° ${nf.format(count)} reçue.`;
     lastCount = count;
   }

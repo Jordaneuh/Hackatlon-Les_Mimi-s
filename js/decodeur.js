@@ -6,7 +6,7 @@
   if (!root) return;
   const $ = (id) => document.getElementById(id);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const C = { rose: '#FFD4E6', ciel: '#B6EBFF', etoile: '#FFE884', bordeaux: '#741523' };
+  const C = { rose: '#FFD4E6', ciel: '#B6EBFF', etoile: '#FFE884' };
 
   /* ---------- Séquence ---------- */
   const GROUPS = [2, 3, 5, 7, 11, 13];
@@ -214,7 +214,5 @@
   }
   function loop(t) { if (!document.hidden) draw(t); requestAnimationFrame(loop); }
   requestAnimationFrame(loop);
-  updShift();
-  $('o-match').textContent = '–';
   sync();
 })();

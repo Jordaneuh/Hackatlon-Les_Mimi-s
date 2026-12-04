@@ -88,7 +88,7 @@
       filters.forEach((b) => { const n = b.dataset.filter === 'tous' ? list.length : counts[b.dataset.filter] || 0; b.querySelector('span').textContent = n; });
       // Lien partagé : ouvrir directement la carte visée
       const target = location.hash && document.getElementById(location.hash.slice(1));
-      if (target && target.classList.contains('fc-card')) { flip(target, true); target.scrollIntoView({ block: 'center' }); target.focus?.(); }
+      if (target && target.classList.contains('fc-card')) { flip(target, true); target.scrollIntoView({ block: 'center' }); }
     })
     .catch(() => { grid.replaceChildren(el('li', 'text-rose/70', 'Les vérifications ne sont pas disponibles pour le moment.')); });
 })();

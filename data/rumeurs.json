@@ -3,9 +3,9 @@
   "majLe": "2079-03-13T06:40:00Z",
   "rumeurs": [
     {
-      "id": "aurora-alien",
+      "id": "cca-cache",
       "date": "2079-03-13T03:10:00Z",
-      "affirmation": "« Le CCA cache une forme de vie extraterrestre découverte sur Kepler-452c » (#AuroraAlien)",
+      "affirmation": "« Le CCA cache ce qu'il a vraiment trouvé sur Kepler-452c » (#AuroraAlien)",
       "verdict": "faux",
       "explication": "L'équipage a découvert une structure cristalline d'origine inconnue, qui émet de la lumière et un champ électromagnétique. Aucune observation ne permet d'aller au-delà. Tout ce qui est vérifié est publié.",
       "source": { "label": "Démenti officiel du CCA, 13 mars 2079 · 04 h 55 UTC", "href": "crise.html#dementi" }
@@ -40,7 +40,7 @@
       "affirmation": "« Le CCA a coupé les communications pour cacher ce qui se passe »",
       "verdict": "trompeur",
       "explication": "Les communications ont bien été réduites, mais à cause d'une tempête solaire de classe M4 (débit réduit à 10 %). La perturbation a été annoncée publiquement avant qu'elle commence.",
-      "source": { "label": "Communiqué d'alerte tempête solaire du CCA", "href": "index.html#journal" }
+      "source": { "label": "Chronologie officielle de la mission, 12 mars 2079 · 11 h 45 UTC", "href": "tableau-de-bord.html" }
     },
     {
       "id": "signal-message",
