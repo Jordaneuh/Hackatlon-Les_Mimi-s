@@ -9,6 +9,7 @@ const LEVELS = ['veille', 'anomalie', 'critique', 'clos'];
 const VISIBILITIES = ['confidentiel', 'public'];
 const EVA_STATUSES = ['preparation', 'en_cours', 'terminee'];
 const MEDIA_KINDS = ['image', 'donnee'];
+const STEP_TYPES = ['deplacement', 'observation', 'prelevement', 'image', 'balise'];
 // Images : chemin du site (assets/…) ou adresse https, sans caractères qui casseraient l'attribut
 const SAFE_SRC = /^(assets\/|https:\/\/)[^\s"'<>]+$/;
 const COOKIE = 'mimis_admin';
@@ -330,7 +331,12 @@ export function createApi({ getStore, env }) {
       const text = str(body.update, 500);
       if (!text) errors.push('update');
       else {
-        log = { text };
+        log = { text, type: STEP_TYPES.includes(body.type) ? body.type : 'deplacement' };
+        if (body.image !== undefined && body.image !== '') {
+          const src = str(body.image, 300);
+          if (!src || !SAFE_SRC.test(src)) errors.push('image');
+          else log.image = src;
+        }
         if (body.x !== undefined || body.y !== undefined) {
           const x = pct(body.x);
           const y = pct(body.y);

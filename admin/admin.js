@@ -104,6 +104,8 @@
     $('e-crew').value = e.crew || '';
     $('e-objective').value = e.objective || '';
     $('e-update').value = '';
+    $('e-type').value = 'deplacement';
+    $('e-image').value = '';
     // Heure proposée : 10 min après la dernière entrée (l'EVA suit son propre fil horaire)
     const latest = [...e.updates, ...e.media].map((i) => i.at).sort().pop() || e.startedAt;
     $('e-at').value = latest ? toInput(new Date(Date.parse(latest) + 10 * 60e3).toISOString()) : missionNow();
@@ -112,7 +114,7 @@
     $('m-kind').dispatchEvent(new Event('change'));
     setPos(null);
     const items = [
-      ...e.updates.map((u) => ({ kind: 'log', id: u.id, at: u.at, text: u.text + (typeof u.x === 'number' ? ` (position ${u.x} % / ${u.y} %)` : '') })),
+      ...e.updates.map((u) => ({ kind: 'log', id: u.id, at: u.at, text: u.text + (typeof u.x === 'number' ? ` (${u.type || 'deplacement'}, position ${u.x} % / ${u.y} %)` : '') })),
       ...e.media.map((m) => ({ kind: 'media', id: m.id, at: m.at, text: m.kind === 'image' ? `Image : ${m.title} (${m.src})` : `Relevé : ${m.title} = ${m.value} ${m.unit}` })),
     ].sort((a, b) => b.at.localeCompare(a.at));
     $('eva-count').textContent = items.length;
@@ -159,6 +161,8 @@
       crew: $('e-crew').value,
       objective: $('e-objective').value,
       update: $('e-update').value,
+      type: $('e-type').value,
+      image: $('e-image').value.trim(),
       at: fromInput($('e-at').value),
     };
     if (evaPos) {

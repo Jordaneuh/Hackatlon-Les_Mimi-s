@@ -43,6 +43,7 @@
   /* ---------- Outils ---------- */
   const root = $('eva');
   const STATUS = { preparation: 'En préparation', en_cours: 'En cours', terminee: 'Terminée' };
+  const TYPES = { deplacement: 'Déplacement', observation: 'Observation', prelevement: 'Prélèvement', image: 'Image', balise: 'Balise' };
   const COLS = 'ABCDEFGH';
   const ROWS = 5;
   const BASE = { x: 16, y: 74 }; // module d'atterrissage
@@ -96,24 +97,91 @@
     return t;
   }
 
+  /* Étapes = entrées du journal qui ont une position, dans l'ordre chronologique */
+  let steps = [];
+  let selected = null; // id de l'étape affichée dans la fiche
+  const typeOf = (u) => (TYPES[u.type] ? u.type : 'deplacement');
+
   function drawMap(e) {
-    const pts = [...e.updates].filter((u) => typeof u.x === 'number').sort((a, b) => a.at.localeCompare(b.at));
+    steps = [...e.updates].filter((u) => typeof u.x === 'number').sort((a, b) => a.at.localeCompare(b.at));
     const layers = [drawGrid()];
-    layers.push(svg('circle', { cx: mx(TARGET), cy: my(TARGET), r: 2.6, class: 'target', 'stroke-dasharray': '1 .8' }), tag(TARGET, 'Site Delta', 3, -2.4));
-    layers.push(svg('rect', { x: mx(BASE) - 1.3, y: my(BASE) - 1.3, width: 2.6, height: 2.6, rx: 0.5, class: 'base' }), tag(BASE, 'Module', 2.2, 3.6));
-    if (pts.length) {
-      const path = [BASE, ...pts].map((p) => `${mx(p)},${my(p)}`).join(' ');
+    layers.push(svg('circle', { cx: mx(TARGET), cy: my(TARGET), r: 2.6, class: 'target', 'stroke-dasharray': '1 .8' }), tag(TARGET, 'Site Delta', 3, -2.6));
+    layers.push(svg('rect', { x: mx(BASE) - 1.3, y: my(BASE) - 1.3, width: 2.6, height: 2.6, rx: 0.5, class: 'base' }), tag(BASE, 'Module', -3, 4.4));
+    if (steps.length) {
+      const path = [BASE, ...steps].map((p) => `${mx(p)},${my(p)}`).join(' ');
       layers.push(svg('polyline', { points: path, class: 'trace' }), svg('polyline', { points: path, class: 'trace-glow' }));
-      pts.slice(0, -1).forEach((p) => layers.push(svg('circle', { cx: mx(p), cy: my(p), r: 0.7, class: 'wp' })));
-      const last = pts[pts.length - 1];
-      layers.push(svg('circle', { cx: mx(last), cy: my(last), r: 1.6, class: 'crew-pulse' }), svg('circle', { cx: mx(last), cy: my(last), r: 1.6, class: 'crew' }));
-      layers.push(tag(last, e.status === 'terminee' ? 'Dernière position' : 'Équipage'));
-      $('eva-pos').textContent = `${e.status === 'terminee' ? 'dernière position' : 'position actuelle'} : case ${cell(last)} (à ${time(last.at)} UTC)`;
+      const last = steps[steps.length - 1];
+      $('eva-pos').textContent = `${e.status === 'terminee' ? 'dernière position' : 'position actuelle des astronautes'} : case ${cell(last)}, étape ${steps.length} (${time(last.at)} UTC)`;
     } else {
       $('eva-pos').textContent = "l'équipage est encore au module";
     }
     overlay.replaceChildren(...layers);
+
+    // Un bouton par étape, posé à sa position sur la carte
+    $('eva-pins').replaceChildren(
+      ...steps.map((u, i) => {
+        const t = typeOf(u);
+        const b = el('button', `pin${i === steps.length - 1 ? ' is-now' : ''}`, String(i + 1));
+        b.type = 'button';
+        b.style.left = `${u.x}%`;
+        b.style.top = `${u.y}%`;
+        b.style.setProperty('--c', `var(--t-${t})`);
+        b.dataset.id = u.id;
+        b.setAttribute('aria-label', `Étape ${i + 1} : ${TYPES[t]}, ${time(u.at)} UTC${i === steps.length - 1 ? ', position actuelle' : ''}`);
+        b.addEventListener('click', () => select(u.id));
+        return b;
+      }),
+    );
+    const used = [...new Set(steps.map(typeOf))];
+    $('eva-legend').replaceChildren(
+      ...used.map((t) => {
+        const s = el('span', 'legend');
+        const i = el('i', 'lg-type');
+        i.style.setProperty('--c', `var(--t-${t})`);
+        s.append(i, TYPES[t]);
+        return s;
+      }),
+    );
+    // Garde l'étape choisie par le visiteur ; sinon montre la plus récente
+    select(steps.some((s) => s.id === selected) ? selected : steps.length ? steps[steps.length - 1].id : null, false);
   }
+
+  function select(id, scroll = true) {
+    selected = id;
+    const i = steps.findIndex((s) => s.id === id);
+    const box = $('eva-detail');
+    box.hidden = i < 0;
+    document.querySelectorAll('.pin').forEach((p) => p.setAttribute('aria-pressed', String(p.dataset.id === id)));
+    document.querySelectorAll('#eva-log button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.id === id)));
+    if (i < 0) return;
+    const u = steps[i];
+    const t = typeOf(u);
+    const badge = $('d-type');
+    badge.textContent = TYPES[t];
+    badge.style.setProperty('--c', `var(--t-${t})`);
+    $('d-meta').textContent = `Étape ${i + 1} / ${steps.length} · ${time(u.at)} UTC · case ${cell(u)}`;
+    $('d-text').textContent = u.text;
+    const link = $('d-img-link');
+    link.hidden = !u.image;
+    if (u.image) {
+      link.href = u.image;
+      $('d-img').src = u.image;
+      $('d-img').alt = u.text;
+    }
+    $('d-prev').disabled = i === 0;
+    $('d-next').disabled = i === steps.length - 1;
+    if (scroll && window.innerWidth < 1024) box.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+  const move = (d) => {
+    const i = steps.findIndex((s) => s.id === selected);
+    if (steps[i + d]) select(steps[i + d].id);
+  };
+  $('d-prev').addEventListener('click', () => move(-1));
+  $('d-next').addEventListener('click', () => move(1));
+  $('eva-detail').addEventListener('keydown', (ev) => {
+    if (ev.key === 'ArrowLeft') move(-1);
+    if (ev.key === 'ArrowRight') move(1);
+  });
 
   /* ---------- Chrono ---------- */
   let evaData = null;
@@ -145,22 +213,34 @@
     $('eva-site').textContent = e.site || '';
     $('eva-crew').replaceChildren(...(e.crew || '').split(',').map((n) => n.trim()).filter(Boolean).map((n) => el('span', 'crew-chip', n)));
     tick();
-    drawMap(e);
 
+    // Journal : les entrées avec position sont des boutons qui montrent l'étape sur la carte
     const log = $('eva-log');
     log.replaceChildren(
       ...(e.updates.length
         ? e.updates.map((u) => {
             const li = el('li', !first && !seen.has(u.id) ? 'new' : '');
             const head = el('p', 'text-xs text-ciel/80', `${date(u.at)} · ${time(u.at)} UTC`);
-            if (typeof u.x === 'number') head.append(el('span', 'ml-2 text-etoile', `· case ${cell(u)}`));
-            li.append(head, el('p', 'mt-0.5 text-rose/90', u.text));
+            const body = el('p', 'mt-0.5 text-rose/90', u.text);
+            if (typeof u.x === 'number') {
+              head.append(el('span', 'ml-2 text-etoile', `· ${TYPES[typeOf(u)]} · case ${cell(u)}`));
+              const b = el('button');
+              b.type = 'button';
+              b.dataset.id = u.id;
+              b.append(head, body);
+              b.addEventListener('click', () => {
+                select(u.id, false);
+                $('eva-map').scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+              });
+              li.append(b);
+            } else li.append(head, body);
             return li;
           })
         : [el('li', 'text-rose/60', "Pas encore de transmission de l'équipage.")]),
     );
     log.setAttribute('aria-busy', 'false');
     seen = new Set(e.updates.map((u) => u.id));
+    drawMap(e);
 
     $('eva-media').replaceChildren(
       ...(e.media.length

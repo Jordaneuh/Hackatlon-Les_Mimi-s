@@ -99,10 +99,13 @@ export const SEED_EVA = {
   startedAt: '2079-03-12T19:05:00.000Z',
   endedAt: null,
   startedReal: null,
+  // type : deplacement, observation, prelevement, image ou balise (points d'intérêt cliquables sur la carte)
   updates: [
-    { id: 'LOG-001', at: '2079-03-12T19:05:00.000Z', text: "Sas ouvert. Laurent et Wong posent le pied sur Kepler-452c.", x: 16, y: 74 },
-    { id: 'LOG-002', at: '2079-03-12T19:24:00.000Z', text: 'Traversée du lit asséché, sol stable. Rythme cardiaque normal pour les deux astronautes.', x: 33, y: 62 },
-    { id: 'LOG-003', at: '2079-03-12T19:51:00.000Z', text: "Arrivée au pied de l'affleurement. Premiers clichés des strates.", x: 52, y: 47 },
+    { id: 'LOG-001', at: '2079-03-12T19:05:00.000Z', type: 'deplacement', text: 'Sas ouvert. Laurent et Wong posent le pied sur Kepler-452c.', x: 16, y: 74 },
+    { id: 'LOG-002', at: '2079-03-12T19:24:00.000Z', type: 'observation', text: "Traversée du lit asséché : sol stable, couverte de fines paillettes rouges. Rythme cardiaque normal pour les deux astronautes.", x: 31, y: 63 },
+    { id: 'LOG-003', at: '2079-03-12T19:38:00.000Z', type: 'prelevement', text: "Premier prélèvement : carotte de 30 cm dans la strate violette, au bord du fleuve. Échantillon n°1 scellé.", x: 41, y: 55 },
+    { id: 'LOG-004', at: '2079-03-12T19:51:00.000Z', type: 'image', text: "Arrivée au pied de l'affleurement. Laurent photographie les strates du site Delta.", x: 51, y: 47, image: 'assets/img/galerie/aurelia-800.webp' },
+    { id: 'LOG-005', at: '2079-03-12T20:06:00.000Z', type: 'balise', text: 'Balise de mesure installée et allumée. Premières données reçues au CCA.', x: 57, y: 41 },
   ],
   media: [
     { id: 'MED-001', at: '2079-03-12T19:24:00.000Z', kind: 'donnee', title: 'Température au sol', value: '-38', unit: '°C' },

@@ -465,6 +465,35 @@ body {
 .legend .lg-base { background: var(--ciel); border-radius: 3px; }
 .legend .lg-target { background: transparent; border-color: var(--rose); border-style: dashed; }
 
+/* Points d'intérêt cliquables : couleur selon le type d'étape */
+.eva { --t-deplacement: #B6EBFF; --t-observation: #FFD4E6; --t-prelevement: #FFE884; --t-image: #a9a5ff; --t-balise: #9be7b4; }
+.eva-pins { position: absolute; inset: 0; pointer-events: none; }
+.pin {
+  position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
+  width: 1.9rem; height: 1.9rem; border-radius: 50%;
+  display: grid; place-items: center; font-size: .8rem; font-weight: 800;
+  background: var(--c, var(--ciel)); color: var(--nuit); border: 2px solid var(--nuit);
+  box-shadow: 0 2px 8px rgba(1, 22, 39, .45); transition: transform .2s;
+}
+.pin:hover, .pin:focus-visible { transform: translate(-50%, -50%) scale(1.15); outline: none; }
+.pin:focus-visible { box-shadow: 0 0 0 3px var(--etoile); }
+.pin[aria-pressed="true"] { transform: translate(-50%, -50%) scale(1.25); box-shadow: 0 0 0 3px var(--nuit), 0 0 0 5px var(--etoile); z-index: 2; }
+/* Position actuelle des astronautes : plus grosse, avec un halo qui pulse */
+.pin.is-now { width: 2.4rem; height: 2.4rem; font-size: .9rem; z-index: 3; }
+.pin.is-now::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 3px solid var(--rose); animation: pin-pulse 1.6s ease-out infinite; }
+.eva[data-status="terminee"] .pin.is-now::after { display: none; }
+@keyframes pin-pulse { from { transform: scale(.8); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
+@media (max-width: 640px) { .pin { width: 1.5rem; height: 1.5rem; font-size: .7rem; } .pin.is-now { width: 1.9rem; height: 1.9rem; } }
+
+.legend .lg-type { background: var(--c); }
+.step-type { display: inline-flex; align-items: center; gap: .4rem; border-radius: 999px; padding: .2rem .7rem; font-weight: 700; background: var(--c, var(--ciel)); color: var(--nuit); }
+.eva-detail { border-radius: 1.25rem; padding: 1rem 1.1rem; background: rgba(1, 22, 39, .55); border: 1px solid rgba(255, 212, 230, .14); }
+.step-nav { width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 1px solid rgba(255, 212, 230, .3); color: var(--rose); font-weight: 700; }
+.step-nav:hover:not(:disabled) { border-color: var(--etoile); color: var(--etoile); }
+.step-nav:disabled { opacity: .35; }
+.eva-log button { text-align: left; width: 100%; border-radius: .75rem; padding: .35rem .5rem; margin: -.35rem -.5rem; }
+.eva-log button:hover, .eva-log button[aria-current="true"] { background: rgba(255, 212, 230, .07); }
+
 .eva-log { max-height: 30rem; overflow-y: auto; padding-right: .25rem; }
 .eva-log li:first-child::before { background: var(--etoile); border-color: var(--etoile); }
 .eva-log .new { animation: log-in .6s ease-out; }

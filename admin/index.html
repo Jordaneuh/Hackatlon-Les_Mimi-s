@@ -227,9 +227,25 @@
               <label for="e-update">Message (facultatif)</label>
               <input id="e-update" name="update" class="input" maxlength="500" placeholder="Ex. : Échantillon n°2 prélevé sur la strate rouge." />
             </div>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div class="field">
+                <label for="e-type">Type de point</label>
+                <select id="e-type" class="input">
+                  <option value="deplacement">Déplacement</option>
+                  <option value="observation">Observation</option>
+                  <option value="prelevement">Prélèvement</option>
+                  <option value="image">Image</option>
+                  <option value="balise">Balise</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="e-at">Date et heure (UTC)</label>
+                <input id="e-at" name="at" type="datetime-local" class="input" />
+              </div>
+            </div>
             <div class="field">
-              <label for="e-at">Date et heure (UTC)</label>
-              <input id="e-at" name="at" type="datetime-local" class="input" />
+              <label for="e-image">Image du point (facultatif)</label>
+              <input id="e-image" class="input" maxlength="300" placeholder="assets/img/eva/strate.webp" />
             </div>
             <p class="text-sm text-rose/60">Position : <span id="e-pos" class="text-ciel">aucune (cliquez sur la carte)</span>
               <button type="button" id="e-pos-clear" class="ml-2 underline text-rose/70" hidden>retirer</button></p>
