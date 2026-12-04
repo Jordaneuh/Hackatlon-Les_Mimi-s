@@ -39,6 +39,12 @@
     .btn-danger { border: 1px solid rgba(255, 212, 230, .3); color: var(--rose); font-weight: 500; }
     .btn-danger:hover { background: var(--rose); color: var(--bordeaux); }
     .btn:disabled { opacity: .5; cursor: wait; }
+    .seg { display: inline-flex; border: 1px solid rgba(255, 212, 230, .25); border-radius: 999px; padding: 3px; }
+    .seg input { position: absolute; opacity: 0; pointer-events: none; }
+    .seg label { padding: .45rem 1rem; border-radius: 999px; font-weight: 700; font-size: .9rem; cursor: pointer; color: rgba(255, 212, 230, .75); }
+    .seg input:focus-visible + label { outline: 2px solid var(--etoile); outline-offset: 2px; }
+    .seg #vis-conf:checked + label { background: var(--rose); color: var(--bordeaux); }
+    .seg #vis-pub:checked + label { background: var(--ciel); color: var(--nuit); }
   </style>
 </head>
 
@@ -84,6 +90,85 @@
         </div>
         <button id="new-incident" type="button" class="btn btn-primary self-start sm:self-auto">+ Nouvel incident</button>
       </div>
+
+      <!-- Alerte de veille du signal -->
+      <form id="alert-form" class="mt-8 rounded-3xl menu-card p-6 sm:p-7 grid gap-5" novalidate>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold text-etoile">Alerte de veille</h2>
+            <p class="text-sm text-rose/60">Section « Dernière alerte » du site. En confidentiel, seule l'accroche est envoyée aux visiteurs.</p>
+          </div>
+          <!-- Bascule confidentiel / public -->
+          <fieldset class="seg" aria-label="Visibilité de l'alerte">
+            <input type="radio" name="visibility" id="vis-conf" value="confidentiel" />
+            <label for="vis-conf">Confidentiel</label>
+            <input type="radio" name="visibility" id="vis-pub" value="public" />
+            <label for="vis-pub">Public</label>
+          </fieldset>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-4">
+          <div class="field">
+            <label for="a-level">Niveau</label>
+            <select id="a-level" name="level" class="input">
+              <option value="veille">Sous surveillance</option>
+              <option value="anomalie">Anomalie</option>
+              <option value="critique">Critique</option>
+              <option value="clos">Alerte close</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="a-code">Code du signal</label>
+            <input id="a-code" name="code" class="input" maxlength="20" placeholder="SIG-0412" />
+          </div>
+          <div class="field">
+            <label for="a-detected">Détecté le (UTC)</label>
+            <input id="a-detected" name="detectedAt" type="datetime-local" class="input" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="a-teaser">Accroche publique (visible même en confidentiel)</label>
+          <textarea id="a-teaser" name="teaser" class="input" rows="2" maxlength="600"></textarea>
+        </div>
+
+        <div class="rounded-2xl border border-rose/15 p-4 grid gap-4">
+          <p class="text-sm font-bold text-rose">Détails révélés au passage en public</p>
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div class="field sm:col-span-2">
+              <label for="a-title">Titre</label>
+              <input id="a-title" name="title" class="input" maxlength="140" />
+            </div>
+            <div class="field">
+              <label for="a-source">Source</label>
+              <input id="a-source" name="source" class="input" maxlength="80" placeholder="Antenne grand gain · bande X" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="a-summary">Résumé</label>
+            <textarea id="a-summary" name="summary" class="input" rows="3" maxlength="2000"></textarea>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-[minmax(0,1fr)_220px] gap-4">
+          <div class="field">
+            <label for="a-update">Nouvelle mise à jour (facultatif)</label>
+            <input id="a-update" name="update" class="input" maxlength="500" placeholder="Ex. : Le signal s'est interrompu pendant 3 minutes." />
+          </div>
+          <div class="field">
+            <label for="a-at">Date et heure (UTC)</label>
+            <input id="a-at" name="at" type="datetime-local" class="input" />
+          </div>
+        </div>
+
+        <details class="text-sm">
+          <summary class="cursor-pointer font-bold text-ciel">Mises à jour publiées (<span id="alert-count">0</span>)</summary>
+          <ul id="alert-updates" class="mt-3 space-y-2"></ul>
+        </details>
+
+        <p id="alert-error" class="text-sm text-rose" role="alert" hidden></p>
+        <div><button id="alert-save" type="submit" class="btn btn-primary">Enregistrer l'alerte</button></div>
+      </form>
 
       <div class="mt-8 grid lg:grid-cols-5 gap-8 items-start">
         <!-- Liste -->

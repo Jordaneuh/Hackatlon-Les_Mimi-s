@@ -227,6 +227,67 @@
     });
   }
 
+  /* ---------- Veille du signal : « Dernière alerte » ----------
+     Les données viennent de /api/alerte. En confidentiel, le serveur n'envoie que l'accroche
+     et les heures des mises à jour : on affiche des lignes caviardées à la place du texte. */
+  const veille = document.getElementById('veille');
+  if (veille) {
+    const $v = (id) => document.getElementById(id);
+    const LEVEL = { veille: 'Sous surveillance', anomalie: 'Anomalie', critique: 'Critique', clos: 'Alerte close' };
+    const fmtV = (iso) => {
+      const d = new Date(iso);
+      const date = d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+      const time = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }).replace(':', ' h ');
+      return `${date} · ${time} UTC`;
+    };
+    const mk = (tag, cls, text) => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    };
+
+    function renderAlert(a) {
+      const isPublic = a.visibility === 'public';
+      veille.dataset.visibility = isPublic ? 'public' : 'confidentiel';
+      veille.dataset.level = LEVEL[a.level] ? a.level : 'anomalie';
+      $v('veille-level').textContent = LEVEL[a.level] || 'Anomalie';
+      $v('veille-code').textContent = a.code || '';
+      if (a.detectedAt) $v('veille-detected').textContent = fmtV(a.detectedAt);
+      if (a.updatedAt) $v('veille-updated').textContent = fmtV(a.updatedAt);
+      if (a.teaser) $v('veille-teaser').textContent = a.teaser;
+      if (isPublic) {
+        $v('veille-title').textContent = a.title || 'Signal anormal détecté';
+        $v('veille-summary').textContent = a.summary || '';
+        $v('veille-source').textContent = a.source || 'Non précisée';
+      }
+      const updates = a.updates || [];
+      $v('veille-count').textContent = updates.length;
+      $v('veille-updates').replaceChildren(
+        ...(updates.length
+          ? updates.map((u) => {
+              const li = mk('li');
+              li.append(mk('p', 'text-xs text-ciel/80', fmtV(u.at)));
+              if (isPublic && u.text) li.append(mk('p', 'mt-0.5 text-rose/85', u.text));
+              else {
+                // Longueur variable pour que les lignes caviardées aient l'air réelles
+                const bar = mk('p', 'mt-0.5 redacted', '█'.repeat(18 + ((u.id || '').length * 7 + updates.indexOf(u) * 11) % 22));
+                bar.setAttribute('aria-label', 'Contenu classifié');
+                li.append(bar);
+              }
+              return li;
+            })
+          : [mk('li', 'text-rose/60', 'Aucune mise à jour pour le moment.')]),
+      );
+    }
+
+    fetch('/api/alerte', { headers: { accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then(renderAlert)
+      // Sans API (aperçu local), on garde la version confidentielle écrite dans le HTML
+      .catch(() => renderAlert({ visibility: 'confidentiel', level: 'anomalie', code: 'SIG-0412', updates: [{ id: 'MAJ-001', at: '2079-03-12T15:37:00Z' }, { id: 'MAJ-002', at: '2079-03-12T16:10:00Z' }] }));
+  }
+
   /* ---------- Journal de bord technique ---------- */
   const journalList = document.getElementById('journal-list');
   if (journalList) {

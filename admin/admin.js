@@ -66,8 +66,93 @@
     adminView.hidden = false;
     logoutBtn.hidden = false;
     resetForm();
-    await refresh();
+    await Promise.all([refresh(), loadAlert()]);
   }
+
+  /* ---------- Alerte de veille ---------- */
+  const alertForm = $('alert-form');
+  let alertState = null;
+
+  function fillAlert(a) {
+    alertState = a;
+    $(a.visibility === 'public' ? 'vis-pub' : 'vis-conf').checked = true;
+    $('a-level').value = a.level || 'anomalie';
+    $('a-code').value = a.code || '';
+    $('a-detected').value = toInput(a.detectedAt);
+    $('a-teaser').value = a.teaser || '';
+    $('a-title').value = a.title || '';
+    $('a-source').value = a.source || '';
+    $('a-summary').value = a.summary || '';
+    $('a-update').value = '';
+    $('a-at').value = missionNow();
+    const updates = a.updates || [];
+    $('alert-count').textContent = updates.length;
+    $('alert-updates').replaceChildren(
+      ...updates.map((u) => {
+        const li = el('li', 'flex items-start justify-between gap-3 rounded-xl border border-rose/10 p-3');
+        const txt = el('div');
+        txt.append(el('p', 'text-xs text-ciel/80', `${u.id} · ${fmt(u.at)} UTC`), el('p', 'text-rose/85', u.text || ''));
+        const del = el('button', 'btn btn-danger text-xs py-1 px-3 shrink-0', 'Retirer');
+        del.type = 'button';
+        del.addEventListener('click', async () => {
+          if (!confirm(`Retirer la mise à jour ${u.id} ?`)) return;
+          try {
+            fillAlert(await api(`alerte/updates/${u.id}`, { method: 'DELETE' }));
+            notify(`${u.id} retirée.`);
+          } catch (e) {
+            notify(e.message, false);
+          }
+        });
+        li.append(txt, del);
+        return li;
+      }),
+    );
+  }
+
+  async function loadAlert() {
+    try {
+      fillAlert(await api('alerte'));
+    } catch (e) {
+      notify(e.message, false);
+    }
+  }
+
+  alertForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errBox = $('alert-error');
+    errBox.hidden = true;
+    const f = new FormData(alertForm);
+    const body = {
+      visibility: f.get('visibility'),
+      level: f.get('level'),
+      code: f.get('code'),
+      detectedAt: fromInput(f.get('detectedAt')),
+      teaser: f.get('teaser'),
+      title: f.get('title'),
+      source: f.get('source'),
+      summary: f.get('summary'),
+      update: f.get('update'),
+      at: fromInput(f.get('at')),
+    };
+    const goingPublic = alertState && alertState.visibility !== 'public' && body.visibility === 'public';
+    if (goingPublic && !body.title.trim()) {
+      errBox.textContent = 'Ajoutez un titre avant de rendre l\'alerte publique.';
+      errBox.hidden = false;
+      return;
+    }
+    if (goingPublic && !confirm('Rendre l\'alerte publique ? Le titre, le résumé, la source et le texte des mises à jour seront visibles par tous les visiteurs.')) return;
+    const btn = $('alert-save');
+    btn.disabled = true;
+    try {
+      fillAlert(await api('alerte', { method: 'PUT', body }));
+      notify(goingPublic ? 'Alerte rendue publique sur le site.' : 'Alerte enregistrée.');
+    } catch (err) {
+      errBox.textContent = err.message;
+      errBox.hidden = false;
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   async function refresh() {
     incidents = await api('incidents');

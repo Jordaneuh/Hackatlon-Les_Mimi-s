@@ -1,10 +1,12 @@
 // API du journal de bord : lecture publique, écriture réservée à l'admin.
 // Le stockage et les variables d'environnement sont injectés (voir netlify/functions/api.mjs).
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
-import { SEED } from './seed.mjs';
+import { SEED, SEED_ALERT } from './seed.mjs';
 
 const SEVERITIES = ['faible', 'moyenne', 'haute'];
 const STATUSES = ['detecte', 'en_cours', 'resolu'];
+const LEVELS = ['veille', 'anomalie', 'critique', 'clos'];
+const VISIBILITIES = ['confidentiel', 'public'];
 const COOKIE = 'mimis_admin';
 const SESSION_HOURS = 8;
 const MAX_FAILS = 5; // tentatives de connexion ratées avant blocage
@@ -198,6 +200,87 @@ export function createApi({ getStore, env }) {
     return json(incident);
   }
 
+  /* ---------- Alerte de veille du signal ---------- */
+  const loadAlert = async () => {
+    const data = await journal().get('alerte', { type: 'json' });
+    return data && typeof data === 'object' && !Array.isArray(data) ? data : structuredClone(SEED_ALERT);
+  };
+  const saveAlert = (a) => journal().setJSON('alerte', a);
+  const sortUpdates = (a) => a.updates.sort((x, y) => x.at.localeCompare(y.at));
+
+  // Ce que voit le public : tant que l'alerte est confidentielle, le contenu ne quitte jamais le serveur
+  function alertView(a, admin) {
+    const updates = [...a.updates].sort((x, y) => y.at.localeCompare(x.at));
+    if (admin || a.visibility === 'public') return { ...a, updates };
+    return {
+      visibility: a.visibility,
+      level: a.level,
+      code: a.code,
+      detectedAt: a.detectedAt,
+      updatedAt: a.updatedAt,
+      teaser: a.teaser,
+      updates: updates.map(({ id, at }) => ({ id, at })),
+    };
+  }
+
+  async function updateAlert(req) {
+    const body = await readBody(req);
+    if (!body) return json({ error: 'Requête invalide.' }, 400);
+    const a = await loadAlert();
+    const errors = [];
+    const text = (key, max) => {
+      if (body[key] === undefined) return;
+      if (typeof body[key] !== 'string') return errors.push(key);
+      a[key] = body[key].trim().slice(0, max);
+    };
+    text('code', 20);
+    text('teaser', 600);
+    text('title', 140);
+    text('summary', 2000);
+    text('source', 80);
+    const wasPublic = a.visibility === 'public';
+    if (body.visibility !== undefined) {
+      if (VISIBILITIES.includes(body.visibility)) a.visibility = body.visibility;
+      else errors.push('visibility');
+    }
+    if (body.level !== undefined) {
+      if (LEVELS.includes(body.level)) a.level = body.level;
+      else errors.push('level');
+    }
+    if (body.detectedAt !== undefined) {
+      const iso = toIso(body.detectedAt);
+      if (iso) a.detectedAt = iso;
+      else errors.push('detectedAt');
+    }
+    let note = null;
+    if (body.update !== undefined && body.update !== '') {
+      if (typeof body.update !== 'string' || !body.update.trim()) errors.push('update');
+      else note = body.update.trim().slice(0, 500);
+    }
+    // Par défaut : maintenant, transposé en 2079 (temps de mission)
+    const at = body.at !== undefined && body.at !== null ? toIso(body.at) : `2079${new Date().toISOString().slice(4)}`;
+    if (!at) errors.push('at');
+    if (errors.length) return json({ error: 'Champs invalides.', fields: errors }, 400);
+
+    const max = a.updates.reduce((m, u) => Math.max(m, parseInt(String(u.id).replace(/\D/g, ''), 10) || 0), 0);
+    const push = (t, n) => a.updates.push({ id: `MAJ-${String(max + n).padStart(3, '0')}`, at, text: t });
+    if (note) push(note, 1);
+    if (!wasPublic && a.visibility === 'public' && !note) push('Levée de la confidentialité : les informations sont désormais publiques.', 1);
+    sortUpdates(a);
+    a.updatedAt = a.updates.length ? a.updates[a.updates.length - 1].at : at;
+    await saveAlert(a);
+    return json(alertView(a, true));
+  }
+
+  async function deleteAlertUpdate(id) {
+    const a = await loadAlert();
+    const rest = a.updates.filter((u) => u.id !== id);
+    if (rest.length === a.updates.length) return json({ error: 'Mise à jour introuvable.' }, 404);
+    a.updates = rest;
+    await saveAlert(a);
+    return json(alertView(a, true));
+  }
+
   async function deleteIncident(id) {
     const list = await load();
     const rest = list.filter((i) => i.id !== id);
@@ -212,6 +295,7 @@ export function createApi({ getStore, env }) {
     try {
       if (path === 'incidents' && method === 'GET') return json(sorted(await load()));
       if (path === 'session' && method === 'GET') return json({ authenticated: isAdmin(req) });
+      if (path === 'alerte' && method === 'GET') return json(alertView(await loadAlert(), isAdmin(req)));
 
       // Toutes les autres routes modifient quelque chose : même origine obligatoire
       if (method !== 'GET' && !sameOrigin(req)) return json({ error: 'Origine refusée.' }, 403);
@@ -219,6 +303,13 @@ export function createApi({ getStore, env }) {
       if (path === 'logout' && method === 'POST') return json({ ok: true }, 200, { 'set-cookie': setCookie('', 0) });
 
       // Routes réservées à l'admin
+      const alertMatch = path.match(/^alerte(?:\/updates\/(MAJ-\d{3,}))?$/);
+      if (alertMatch) {
+        if (!isAdmin(req)) return json({ error: 'Connexion requise.' }, 401);
+        if (!alertMatch[1] && method === 'PUT') return await updateAlert(req);
+        if (alertMatch[1] && method === 'DELETE') return await deleteAlertUpdate(alertMatch[1]);
+        return json({ error: 'Méthode non autorisée.' }, 405);
+      }
       const match = path.match(/^incidents(?:\/(INC-\d{3,}))?$/);
       if (!match) return json({ error: 'Introuvable.' }, 404);
       if (!isAdmin(req)) return json({ error: 'Connexion requise.' }, 401);

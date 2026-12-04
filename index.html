@@ -191,6 +191,55 @@
       </a>
     </section>
 
+    <!-- Veille du signal : « Dernière alerte » (données : /api/alerte, gestion : /admin).
+         Tant que l'alerte est confidentielle, le serveur n'envoie que l'accroche : le détail reste caché.
+         data-visibility (confidentiel / public) et data-level pilotent l'affichage en CSS. -->
+    <section id="veille" class="veille relative py-20 md:py-28" data-visibility="confidentiel" data-level="anomalie" aria-labelledby="veille-titre">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="veille-card reveal rounded-[2rem] p-6 sm:p-8 md:p-10 grid md:grid-cols-[minmax(0,260px)_minmax(0,1fr)] gap-8 md:gap-12 items-center">
+          <!-- Radar : pulsation = activité anormale -->
+          <div class="radar mx-auto w-full max-w-[220px] md:max-w-none" aria-hidden="true">
+            <span class="radar-ring"></span><span class="radar-ring"></span><span class="radar-ring"></span>
+            <span class="radar-sweep"></span>
+            <span class="radar-blip"></span>
+            <span class="radar-core"></span>
+          </div>
+
+          <div>
+            <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+              <span class="veille-level" id="veille-level">Anomalie</span>
+              <span class="veille-stamp only-conf">Confidentiel</span>
+              <span class="veille-stamp is-public only-pub">Information publique</span>
+              <span class="font-mono text-ciel/80" id="veille-code">SIG-0412</span>
+            </div>
+
+            <p class="mt-5 text-sm uppercase tracking-[.25em] text-ciel">Dernière alerte</p>
+            <h2 id="veille-titre" class="mt-2 text-3xl md:text-4xl font-bold text-rose leading-tight">
+              <span class="only-conf">Signal anormal détecté</span>
+              <span class="only-pub" id="veille-title"></span>
+            </h2>
+
+            <p class="mt-4 text-lg text-rose/80 only-conf" id="veille-teaser">
+              Une activité inhabituelle a été repérée par les antennes de l'Odyssey IV. Elle est en cours d'analyse au Centre de Contrôle Aurora.
+              Les détails seront communiqués ici dès qu'ils auront été vérifiés.
+            </p>
+            <p class="mt-4 text-lg text-rose/80 only-pub" id="veille-summary"></p>
+
+            <dl class="veille-meta mt-6 grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">
+              <div><dt>Détecté le</dt><dd id="veille-detected">12 mars 2079 · 15 h 37 UTC</dd></div>
+              <div><dt>Dernière mise à jour</dt><dd id="veille-updated">12 mars 2079 · 16 h 10 UTC</dd></div>
+              <div class="col-span-2 sm:col-span-1"><dt>Source</dt><dd><span class="redacted only-conf" aria-label="Information classifiée">██████ ████</span><span class="only-pub" id="veille-source"></span></dd></div>
+            </dl>
+
+            <details class="veille-log mt-6" open>
+              <summary class="cursor-pointer select-none text-sm font-bold text-ciel">Suivi du signal (<span id="veille-count">2</span> mises à jour)</summary>
+              <ol id="veille-updates" class="timeline mt-4 space-y-3 text-sm"></ol>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Mission -->
     <section id="mission" class="relative py-24 md:py-32">
       <div class="max-w-6xl mx-auto px-4 sm:px-6">

@@ -335,6 +335,93 @@ body {
 .timeline li.t-en_cours::before { border-color: var(--etoile); }
 
 /* ==========================================================================
+   Veille du signal : « Dernière alerte »
+   #veille[data-visibility] : confidentiel / public — #veille[data-level] : veille / anomalie / critique / clos
+   ========================================================================== */
+.veille { --pulse: var(--etoile); }
+.veille[data-level="veille"] { --pulse: var(--ciel); }
+.veille[data-level="critique"] { --pulse: #ff8fb1; }
+.veille[data-level="clos"] { --pulse: rgba(255, 212, 230, .45); }
+
+/* Un seul des deux contenus est visible selon la visibilité */
+.veille[data-visibility="confidentiel"] .only-pub,
+.veille[data-visibility="public"] .only-conf { display: none; }
+
+.veille-card {
+  position: relative; overflow: hidden;
+  background:
+    radial-gradient(circle at 0 50%, color-mix(in srgb, var(--pulse) 14%, transparent), transparent 55%),
+    rgba(255, 212, 230, .05);
+  border: 1px solid color-mix(in srgb, var(--pulse) 35%, transparent);
+}
+/* Trame discrète en confidentiel : document classifié */
+.veille[data-visibility="confidentiel"] .veille-card::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(-45deg, rgba(255, 212, 230, .025) 0 12px, transparent 12px 24px);
+}
+
+.veille-level {
+  display: inline-flex; align-items: center; gap: .45rem;
+  border-radius: 999px; padding: .25rem .75rem; font-weight: 700;
+  background: var(--pulse); color: var(--nuit);
+}
+.veille-level::before { content: ''; width: .45rem; height: .45rem; border-radius: 50%; background: currentColor; animation: blink 1.1s ease-in-out infinite; }
+.veille[data-level="clos"] .veille-level::before { animation: none; }
+.veille-stamp {
+  border: 1px dashed rgba(255, 212, 230, .5); color: var(--rose);
+  border-radius: .5rem; padding: .2rem .6rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; font-size: .7rem;
+}
+.veille-stamp.is-public { border-style: solid; border-color: rgba(182, 235, 255, .5); color: var(--ciel); }
+
+.veille-meta dt { font-size: .72rem; text-transform: uppercase; letter-spacing: .14em; color: rgba(182, 235, 255, .75); }
+.veille-meta dd { margin-top: .2rem; color: var(--rose); font-weight: 600; }
+.redacted { color: rgba(255, 212, 230, .35); letter-spacing: -.05em; user-select: none; }
+.veille-log summary::-webkit-details-marker { display: none; }
+.veille-log .timeline li::before { border-color: var(--pulse); }
+.veille-log .timeline li:first-child::before { background: var(--pulse); }
+
+/* Radar : anneaux qui pulsent + balayage = activité anormale */
+.radar { position: relative; aspect-ratio: 1; border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 32%, rgba(182, 235, 255, .08) 32.5%, transparent 33.5%),
+    radial-gradient(circle, transparent 65%, rgba(182, 235, 255, .08) 65.5%, transparent 66.5%),
+    linear-gradient(rgba(182, 235, 255, .07), rgba(182, 235, 255, .07)) center / 1px 100% no-repeat,
+    linear-gradient(rgba(182, 235, 255, .07), rgba(182, 235, 255, .07)) center / 100% 1px no-repeat,
+    radial-gradient(circle, rgba(1, 22, 39, .2), rgba(1, 22, 39, .7));
+  border: 1px solid rgba(182, 235, 255, .18);
+}
+.radar-ring {
+  position: absolute; inset: 50%; width: 0; height: 0; border-radius: 50%;
+  border: 2px solid var(--pulse); opacity: 0;
+  animation: radar-pulse 3s ease-out infinite;
+}
+.radar-ring:nth-child(2) { animation-delay: 1s; }
+.radar-ring:nth-child(3) { animation-delay: 2s; }
+.radar-sweep {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 0deg, color-mix(in srgb, var(--pulse) 35%, transparent), transparent 22%);
+  animation: radar-spin 4s linear infinite;
+}
+.radar-core { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: var(--ciel); box-shadow: 0 0 12px var(--ciel); }
+.radar-blip {
+  position: absolute; left: 68%; top: 30%; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--pulse); box-shadow: 0 0 16px var(--pulse);
+  animation: blink 1.4s ease-in-out infinite;
+}
+@keyframes radar-pulse {
+  0% { inset: 50%; opacity: .9; }
+  100% { inset: -4%; opacity: 0; }
+}
+@keyframes radar-spin { to { transform: rotate(360deg); } }
+/* Alerte close : le radar se calme */
+.veille[data-level="clos"] .radar-ring,
+.veille[data-level="clos"] .radar-blip { display: none; }
+.veille[data-level="clos"] .radar-sweep { animation-duration: 12s; opacity: .4; }
+/* Critique : tout s'accélère */
+.veille[data-level="critique"] .radar-ring { animation-duration: 1.8s; }
+.veille[data-level="critique"] .radar-sweep { animation-duration: 2.2s; }
+
+/* ==========================================================================
    Mode dégradé : tempête solaire
    Tout est rattaché à la classe html.signal-degrade : on la retire, tout redevient normal.
    Les effets sont brefs et intermittents pour que le texte reste lisible.
