@@ -1,0 +1,62 @@
+{
+  "_aide": "Cartes de la page verifier.html. Pour ajouter une rumeur : copier un bloc, changer id (unique, sans espace), verdict (faux, vrai ou trompeur), affirmation, explication et source. La plus récente s'affiche en premier.",
+  "majLe": "2079-03-13T06:40:00Z",
+  "rumeurs": [
+    {
+      "id": "aurora-alien",
+      "date": "2079-03-13T03:10:00Z",
+      "affirmation": "« Le CCA cache une forme de vie extraterrestre découverte sur Kepler-452c » (#AuroraAlien)",
+      "verdict": "faux",
+      "explication": "L'équipage a découvert une structure cristalline d'origine inconnue, qui émet de la lumière et un champ électromagnétique. Aucune observation ne permet d'aller au-delà. Tout ce qui est vérifié est publié.",
+      "source": { "label": "Démenti officiel du CCA, 13 mars 2079 · 04 h 55 UTC", "href": "crise.html#dementi" }
+    },
+    {
+      "id": "video-vaisseau",
+      "date": "2079-03-13T04:40:00Z",
+      "affirmation": "« Une vidéo filmée à bord montre une présence inconnue dans l'Odyssey IV »",
+      "verdict": "faux",
+      "explication": "C'est un montage. Ses métadonnées ne correspondent à aucune caméra du vaisseau et les décors ne ressemblent pas aux modules de l'Odyssey IV.",
+      "source": { "label": "Analyse du CCA, 13 mars 2079 · 04 h 40 UTC", "href": "crise.html#preuves" }
+    },
+    {
+      "id": "classement-truque",
+      "date": "2079-03-13T03:10:00Z",
+      "affirmation": "« Une cellule de communication a manipulé le classement du CCA »",
+      "verdict": "vrai",
+      "explication": "Une cellule a injecté plus de 3 600 points frauduleux dans le système de score. Elle a été identifiée et les points ont été retirés. Cela ne concerne pas les données de la mission.",
+      "source": { "label": "Alerte sécurité du CCA, 13 mars 2079 · 03 h 10 UTC", "href": "crise.html#infos" }
+    },
+    {
+      "id": "equipage-danger",
+      "date": "2079-03-13T04:00:00Z",
+      "affirmation": "« L'équipage ne répond plus, le CCA a perdu le contact »",
+      "verdict": "faux",
+      "explication": "Les six astronautes sont en contact régulier avec le CCA et en bonne santé. L'heure du dernier contact de chacun est publiée.",
+      "source": { "label": "Statut de l'équipage, mis à jour en continu", "href": "crise.html#statut-equipage" }
+    },
+    {
+      "id": "coupure-volontaire",
+      "date": "2079-03-12T09:00:00Z",
+      "affirmation": "« Le CCA a coupé les communications pour cacher ce qui se passe »",
+      "verdict": "trompeur",
+      "explication": "Les communications ont bien été réduites, mais à cause d'une tempête solaire de classe M4 (débit réduit à 10 %). La perturbation a été annoncée publiquement avant qu'elle commence.",
+      "source": { "label": "Communiqué d'alerte tempête solaire du CCA", "href": "index.html#journal" }
+    },
+    {
+      "id": "signal-message",
+      "date": "2079-03-13T11:40:00Z",
+      "affirmation": "« La structure envoie un message à la Terre »",
+      "verdict": "trompeur",
+      "explication": "Le signal contient bien une séquence qui se répète, et son analyse est en cours. Mais aucune interprétation n'est confirmée : parler de « message » est à ce stade une hypothèse.",
+      "source": { "label": "Mise à jour scientifique, 13 mars 2079 · 11 h 40 UTC", "href": "decouverte.html#mises-a-jour" }
+    },
+    {
+      "id": "structure-existe",
+      "date": "2079-03-12T21:20:00Z",
+      "affirmation": "« La structure du secteur 7 émet un signal régulier »",
+      "verdict": "vrai",
+      "explication": "Le signal se répétait toutes les 47 secondes depuis sa détection. Il a ensuite accéléré à une pulsation toutes les 4,7 secondes.",
+      "source": { "label": "Page découverte du CCA", "href": "decouverte.html#chronologie" }
+    }
+  ]
+}

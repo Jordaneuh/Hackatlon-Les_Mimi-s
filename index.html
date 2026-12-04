@@ -62,6 +62,13 @@
 
   <!-- Header -->
   <header id="header" class="fixed top-0 inset-x-0 z-50 transition-all duration-300">
+    <!-- Bandeau d'urgence : accès prioritaire au centre de crise (EVT11-D) -->
+    <a href="crise.html" class="crisis-banner">
+      <span class="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-2">
+        <strong>Urgent</strong>
+        <span class="min-w-0">Rumeurs sur la mission&nbsp;: <span class="underline underline-offset-2">informations vérifiées au centre de crise</span>&nbsp;→</span>
+      </span>
+    </a>
     <!-- Bandeau d'alerte : statut des communications pendant la tempête -->
     <div id="storm-banner" class="storm-banner" role="region" aria-label="Alerte communications">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-3 text-xs sm:text-sm">
@@ -120,7 +127,7 @@
 
   <main class="relative z-10">
     <!-- Hero -->
-    <section id="accueil" class="relative min-h-[100svh] flex items-center pt-24 pb-16 overflow-hidden">
+    <section id="accueil" class="relative min-h-[100svh] flex items-center pt-32 pb-16 overflow-hidden">
       <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
 
       <!-- Personnages en apesanteur -->
@@ -255,6 +262,10 @@
           <p class="mt-5 text-lg text-rose/75">
             Depuis le 12 mars 2079, une structure cristalline repérée dans le secteur 7 émet une pulsation radio
             toutes les 47 secondes. Ce module reconstitue le signal tel qu'il est reçu par l'Odyssey IV, au même rythme.
+          </p>
+          <p class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+            <a href="decouverte.html" class="text-ciel underline underline-offset-4 hover:text-etoile">Tout sur la découverte</a>
+            <a href="decodeur.html" class="text-ciel underline underline-offset-4 hover:text-etoile">Décoder la nouvelle séquence (4,7 s)</a>
           </p>
         </div>
 
@@ -707,6 +718,14 @@
           <li><a href="#galerie" class="text-rose/80 hover:text-etoile">Galerie</a></li>
           <li><a href="#journal" class="text-rose/80 hover:text-etoile">Journal de bord</a></li>
           <li><a href="#apropos" class="text-rose/80 hover:text-etoile">La cellule</a></li>
+        </ul>
+        <p class="text-xs uppercase tracking-widest text-ciel/70 mt-6 mb-3">Dossier secteur 7</p>
+        <ul class="space-y-2 text-sm">
+          <li><a href="decouverte.html" class="text-rose/80 hover:text-etoile">La découverte</a></li>
+          <li><a href="decodeur.html" class="text-rose/80 hover:text-etoile">Décodeur de la séquence</a></li>
+          <li><a href="tableau-de-bord.html" class="text-rose/80 hover:text-etoile">Tableau de bord</a></li>
+          <li><a href="verifier.html" class="text-rose/80 hover:text-etoile">Vrai ou faux</a></li>
+          <li><a href="crise.html" class="text-rose/80 hover:text-etoile">Centre de crise</a></li>
         </ul>
       </nav>
       <div>

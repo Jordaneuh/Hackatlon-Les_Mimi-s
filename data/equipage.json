@@ -1,0 +1,61 @@
+{
+  "_aide": "Statut de l'équipage affiché sur crise.html. Modifier ce fichier suffit : la page le relit toutes les 60 s. statut possible : repos, service, mission, eva, communication. Pas de données médicales ni personnelles.",
+  "majLe": "2079-03-13T06:40:00Z",
+  "message": "Les six membres de l'équipage sont à bord ou en mission, en bonne santé. Aucun incident en cours.",
+  "membres": [
+    {
+      "id": "ripley",
+      "nom": "Cdt. E. Ripley",
+      "role": "Commandante de mission",
+      "statut": "service",
+      "lieu": "Poste de commandement",
+      "dernierContact": "2079-03-13T06:35:00Z",
+      "note": "Coordonne la reprise du programme scientifique."
+    },
+    {
+      "id": "patel",
+      "nom": "Dr. S. Patel",
+      "role": "Chef scientifique",
+      "statut": "mission",
+      "lieu": "Module scientifique",
+      "dernierContact": "2079-03-13T06:28:00Z",
+      "note": "Analyse les mesures de la balise du secteur 7."
+    },
+    {
+      "id": "laurent",
+      "nom": "Lt. A. Laurent",
+      "role": "Pilote EVA",
+      "statut": "repos",
+      "lieu": "Quartiers de l'équipage",
+      "dernierContact": "2079-03-13T05:50:00Z",
+      "note": "Période de repos après l'EVA-01."
+    },
+    {
+      "id": "wong",
+      "nom": "Spc. T. Wong",
+      "role": "Ingénieure de bord",
+      "statut": "repos",
+      "lieu": "Quartiers de l'équipage",
+      "dernierContact": "2079-03-13T05:52:00Z",
+      "note": "Période de repos après l'EVA-01."
+    },
+    {
+      "id": "silva",
+      "nom": "Dr. E. Silva",
+      "role": "Médecin de bord",
+      "statut": "service",
+      "lieu": "Module médical",
+      "dernierContact": "2079-03-13T06:31:00Z",
+      "note": "Bilans de routine de l'équipage : tout est normal."
+    },
+    {
+      "id": "davis",
+      "nom": "Spc. N. Davis",
+      "role": "Officier communications",
+      "statut": "communication",
+      "lieu": "Poste de communication",
+      "dernierContact": "2079-03-13T06:40:00Z",
+      "note": "Liaison avec le CCA : qualité du signal nominale."
+    }
+  ]
+}

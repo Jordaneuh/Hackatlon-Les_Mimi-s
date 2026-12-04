@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Décodeur de la séquence · Les Mimi's – Centre de Contrôle Aurora</title>
+  <meta name="description" content="Décodez pas à pas la séquence répétée émise par la structure cristalline du secteur 7 depuis son passage à un cycle de 4,7 secondes." />
+  <meta name="theme-color" content="#011627" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23011627'/%3E%3Cpath d='M16 5l2.6 8.4L27 16l-8.4 2.6L16 27l-2.6-8.4L5 16l8.4-2.6z' fill='%23FFE884'/%3E%3C/svg%3E" />
+  <link rel="preload" href="assets/fonts/Pally-Variable.woff2" as="font" type="font/woff2" crossorigin />
+
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { bordeaux: '#741523', rose: '#FFD4E6', nuit: '#011627', ciel: '#B6EBFF', etoile: '#FFE884' },
+          fontFamily: { pally: ['Pally', 'system-ui', 'sans-serif'] },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body class="grain font-pally min-h-screen">
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <a href="#contenu" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:bg-etoile focus:text-nuit focus:px-4 focus:py-2 focus:rounded-full">Aller au contenu</a>
+
+  <header class="sticky top-0 z-50 border-b border-rose/10 bg-nuit/85 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="index.html" class="leading-tight shrink-0">
+        <span class="block text-lg font-bold text-rose">Les Mimi's</span>
+        <span class="block text-[11px] uppercase tracking-[.2em] text-ciel/80">Cellule com · CCA</span>
+      </a>
+      <a href="index.html" class="rounded-full border border-rose/30 px-4 py-2 text-sm font-medium hover:border-etoile hover:text-etoile transition-colors">Retour<span class="hidden sm:inline"> au site</span></a>
+    </div>
+    <!-- Navigation du dossier : page courante marquée par js/page.js -->
+    <nav class="dossier-nav" aria-label="Dossier secteur 7">
+      <ul class="max-w-6xl mx-auto px-4 sm:px-6">
+        <li><a href="decouverte.html">Découverte</a></li>
+        <li><a href="index.html#pulsation">Le signal</a></li>
+        <li><a href="decodeur.html">Décodeur</a></li>
+        <li><a href="tableau-de-bord.html">Tableau de bord</a></li>
+        <li><a href="verifier.html">Vrai ou faux</a></li>
+        <li><a href="crise.html">Centre de crise</a></li>
+        <li><a href="eva.html">EVA</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="contenu" class="relative z-10">
+    <!-- EVT13-C · Décodeur de la séquence du secteur 7 (js/decodeur.js) -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 md:pt-14 pb-24">
+      <div class="max-w-3xl">
+        <p class="text-sm uppercase tracking-[.25em] text-ciel mb-3">Alerte maximale · 13 mars 2079 · 11 h 40 UTC</p>
+        <h1 class="text-4xl md:text-6xl font-bold text-rose leading-tight">Décoder la séquence</h1>
+        <p class="mt-5 text-lg text-rose/80">
+          La structure du secteur 7 a changé de rythme : une pulsation toutes les <strong class="text-etoile">4,7 secondes</strong> au lieu de 47.
+          Son signal contient désormais une séquence qui se répète. Refaites, étape par étape, l'analyse menée par l'équipe du Dr. Patel.
+        </p>
+      </div>
+
+      <div class="dec mt-10 grid lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-6 items-start" id="dec">
+        <!-- Visualisation -->
+        <div class="dec-panel min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <p class="dec-title" id="dec-view-title">Signal reçu</p>
+            <p class="text-sm text-rose/70"><span class="dec-dot" id="dec-dot" aria-hidden="true"></span> Pulsation <b id="dec-idx" class="text-etoile">1</b>/47 · cadence 4,7 s</p>
+          </div>
+          <canvas id="dec-canvas" class="dec-canvas mt-3" role="img" aria-label="Visualisation de la séquence de 47 impulsions reçue depuis la structure."></canvas>
+          <p class="mt-2 text-xs text-rose/55" id="dec-legend">Chaque barre est une impulsion. Sa hauteur indique l'intensité reçue.</p>
+          <div class="dec-bits mt-4" id="dec-bits" aria-label="Séquence binaire" hidden></div>
+        </div>
+
+        <!-- Étapes -->
+        <div class="dec-panel">
+          <ol class="dec-steps" id="dec-steps" aria-label="Étapes du décodage">
+            <li>Rythme</li><li>Filtre</li><li>Répétition</li><li>Binaire</li><li>Lecture</li>
+          </ol>
+
+          <div class="dec-step" data-step="0">
+            <h2>1. Mesurer le nouveau rythme</h2>
+            <p>Avant, une pulsation toutes les 47 s. Comparez avec le signal actuel.</p>
+            <div class="dec-rhythm mt-4" aria-hidden="true">
+              <div><span>Avant</span><i class="r-old"></i></div>
+              <div><span>Maintenant</span><i class="r-new"></i></div>
+            </div>
+            <button type="button" class="dec-btn mt-4" data-action="measure">Mesurer l'intervalle</button>
+            <p class="dec-result" data-result hidden>Intervalle mesuré : <b>4,7 s</b>, soit un rythme dix fois plus rapide. Le champ électromagnétique a lui aussi été multiplié par dix.</p>
+          </div>
+
+          <div class="dec-step" data-step="1" hidden>
+            <h2>2. Filtrer le bruit</h2>
+            <p>Le signal arrive brouillé par le bruit de fond. Augmentez le filtre jusqu'à ce que les impulsions se détachent.</p>
+            <label class="dec-range mt-4"><span>Filtre <output id="o-filter">0 %</output></span><input type="range" id="r-filter" min="0" max="100" value="0" /></label>
+            <p class="dec-result" data-result hidden>Signal nettoyé : deux niveaux d'intensité apparaissent, des impulsions <b>fortes</b> et des impulsions <b>faibles</b>.</p>
+          </div>
+
+          <div class="dec-step" data-step="2" hidden>
+            <h2>3. Trouver la répétition</h2>
+            <p>On superpose le signal à lui-même en le décalant. Quand tout correspond, on a trouvé la longueur du motif.</p>
+            <label class="dec-range mt-4"><span>Décalage <output id="o-shift">0</output> impulsions</span><input type="range" id="r-shift" min="1" max="60" value="12" /></label>
+            <p class="mt-2 text-sm text-rose/75">Correspondance : <b id="o-match" class="text-etoile">–</b></p>
+            <p class="dec-result" data-result hidden>Le motif fait exactement <b>47 impulsions</b>, puis recommence. Le nombre 47, déjà au cœur du premier cycle, revient.</p>
+          </div>
+
+          <div class="dec-step" data-step="3" hidden>
+            <h2>4. Passer en binaire</h2>
+            <p>Placez le seuil entre les deux niveaux : au-dessus, l'impulsion vaut 1 ; en dessous, 0.</p>
+            <label class="dec-range mt-4"><span>Seuil <output id="o-thr">90 %</output></span><input type="range" id="r-thr" min="5" max="95" value="90" /></label>
+            <p class="dec-result" data-result hidden>Séquence binaire obtenue : des groupes de 1 séparés par un 0.</p>
+          </div>
+
+          <div class="dec-step" data-step="4" hidden>
+            <h2>5. Lire les groupes</h2>
+            <p>Comptez les 1 de chaque groupe.</p>
+            <button type="button" class="dec-btn mt-4" data-action="read">Compter les groupes</button>
+            <p class="dec-groups mt-4" id="dec-groups" aria-live="polite"></p>
+            <p class="dec-result" data-result hidden>2, 3, 5, 7, 11, 13 : la suite des <b>nombres premiers</b>. 41 impulsions fortes + 6 séparateurs = 47.</p>
+          </div>
+
+          <div class="mt-6 flex flex-wrap gap-3">
+            <button type="button" class="dec-btn is-ghost" id="dec-prev" disabled>Étape précédente</button>
+            <button type="button" class="dec-btn is-main" id="dec-next" disabled>Étape suivante</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Révélation finale -->
+      <section class="dec-reveal mt-10" id="dec-reveal" aria-labelledby="reveal-t" hidden tabindex="-1">
+        <p class="text-sm uppercase tracking-[.25em] text-ciel">Résultat du décodage</p>
+        <h2 id="reveal-t" class="mt-3 text-3xl md:text-5xl font-bold text-rose leading-tight">La séquence reprend notre balise… <span class="text-etoile">et la prolonge.</span></h2>
+        <div class="mt-8 grid md:grid-cols-2 gap-4">
+          <div class="dec-compare">
+            <p class="dc-label">Balise B-01 posée par Laurent et Wong · 12 mars, 20 h 06</p>
+            <p class="dc-seq"><b>2</b><b>3</b><b>5</b><b>7</b></p>
+            <p class="text-sm text-rose/70">Motif d'identification standard des balises du CCA.</p>
+          </div>
+          <div class="dec-compare is-new">
+            <p class="dc-label">Séquence de la structure · depuis le 13 mars, 11 h 40</p>
+            <p class="dc-seq"><b>2</b><b>3</b><b>5</b><b>7</b><b class="is-plus">11</b><b class="is-plus">13</b></p>
+            <p class="text-sm text-rose/70">Le même motif, suivi des deux nombres premiers suivants.</p>
+          </div>
+        </div>
+
+        <div class="dec-nova mt-8">
+          <p class="text-xs font-bold uppercase tracking-[.18em] text-etoile">Protocole NOVA · ce que l'on peut affirmer</p>
+          <p class="mt-2 text-rose/85">La structure émet une séquence structurée qui reprend le motif de notre balise et le complète. Le rythme a changé quelques heures après la pose de la balise.</p>
+          <p class="mt-4 text-xs font-bold uppercase tracking-[.18em] text-ciel">Hypothèses en cours d'évaluation (aucune n'est confirmée)</p>
+          <ul class="mt-2 space-y-2 text-rose/80">
+            <li><b class="text-rose">Hypothèse A · Résonance.</b> La structure réagirait physiquement au signal de la balise et l'amplifierait.</li>
+            <li><b class="text-rose">Hypothèse B · Réponse structurée.</b> La séquence serait une réponse au motif émis par la balise.</li>
+            <li><b class="text-rose">Hypothèse C · Artefact.</b> Un effet des instruments de mesure, en cours de vérification croisée.</li>
+          </ul>
+          <p class="mt-4 text-sm text-rose/70">« Quelque chose a répondu. » — Cdt. E. Ripley. Les mesures continuent avant toute conclusion.</p>
+        </div>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <button type="button" class="dec-btn is-ghost" id="dec-restart">Recommencer le décodage</button>
+          <a class="dec-btn" href="decouverte.html#mises-a-jour">Suivre les mises à jour</a>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="relative z-10 border-t border-rose/10 bg-nuit/80">
+    <p class="max-w-6xl mx-auto px-4 sm:px-6 py-5 text-xs text-rose/50 flex flex-col sm:flex-row gap-2 justify-between">
+      <span>Les Mimi's · Cellule com du Centre de Contrôle Aurora</span>
+      <span>Heures en temps universel (UTC), temps de mission.</span>
+    </p>
+  </footer>
+
+  <script src="js/page.js"></script>
+  <script src="js/decodeur.js"></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vrai ou faux · Les Mimi's – Centre de Contrôle Aurora</title>
+  <meta name="description" content="Fact-checking de la mission AURORA : les rumeurs (#AuroraAlien, vidéo truquée…) confrontées aux faits vérifiés par le Centre de Contrôle Aurora." />
+  <meta name="theme-color" content="#011627" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23011627'/%3E%3Cpath d='M16 5l2.6 8.4L27 16l-8.4 2.6L16 27l-2.6-8.4L5 16l8.4-2.6z' fill='%23FFE884'/%3E%3C/svg%3E" />
+  <link rel="preload" href="assets/fonts/Pally-Variable.woff2" as="font" type="font/woff2" crossorigin />
+
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { bordeaux: '#741523', rose: '#FFD4E6', nuit: '#011627', ciel: '#B6EBFF', etoile: '#FFE884' },
+          fontFamily: { pally: ['Pally', 'system-ui', 'sans-serif'] },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body class="grain font-pally min-h-screen">
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <a href="#contenu" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:bg-etoile focus:text-nuit focus:px-4 focus:py-2 focus:rounded-full">Aller au contenu</a>
+
+  <header class="sticky top-0 z-50 border-b border-rose/10 bg-nuit/85 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="index.html" class="leading-tight shrink-0">
+        <span class="block text-lg font-bold text-rose">Les Mimi's</span>
+        <span class="block text-[11px] uppercase tracking-[.2em] text-ciel/80">Cellule com · CCA</span>
+      </a>
+      <a href="index.html" class="rounded-full border border-rose/30 px-4 py-2 text-sm font-medium hover:border-etoile hover:text-etoile transition-colors">Retour<span class="hidden sm:inline"> au site</span></a>
+    </div>
+    <!-- Navigation du dossier : page courante marquée par js/page.js -->
+    <nav class="dossier-nav" aria-label="Dossier secteur 7">
+      <ul class="max-w-6xl mx-auto px-4 sm:px-6">
+        <li><a href="decouverte.html">Découverte</a></li>
+        <li><a href="index.html#pulsation">Le signal</a></li>
+        <li><a href="decodeur.html">Décodeur</a></li>
+        <li><a href="tableau-de-bord.html">Tableau de bord</a></li>
+        <li><a href="verifier.html">Vrai ou faux</a></li>
+        <li><a href="crise.html">Centre de crise</a></li>
+        <li><a href="eva.html">EVA</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="contenu" class="relative z-10">
+    <!-- EVT10-D · Fact-checking interactif. Cartes : data/rumeurs.json -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 md:pt-16 pb-24">
+      <div class="max-w-3xl">
+        <p class="text-sm uppercase tracking-[.25em] text-ciel mb-3">Fact-checking · Mission AURORA</p>
+        <h1 class="text-4xl md:text-6xl font-bold text-rose leading-tight">Vrai ou faux&nbsp;?</h1>
+        <p class="mt-5 text-lg text-rose/80">
+          Des rumeurs circulent sur la mission. Lisez l'affirmation, faites-vous votre avis, puis révélez le verdict.
+          Chaque réponse est justifiée et renvoie vers une source officielle du CCA.
+        </p>
+      </div>
+
+      <div class="mt-8 flex flex-wrap items-center gap-2" role="group" aria-label="Filtrer par verdict">
+        <button type="button" class="fc-filter" data-filter="tous" aria-pressed="true">Toutes <span>0</span></button>
+        <button type="button" class="fc-filter" data-filter="faux" aria-pressed="false">Faux <span>0</span></button>
+        <button type="button" class="fc-filter" data-filter="trompeur" aria-pressed="false">Trompeur <span>0</span></button>
+        <button type="button" class="fc-filter" data-filter="vrai" aria-pressed="false">Vrai <span>0</span></button>
+        <button type="button" class="fc-filter sm:ml-auto" id="fc-all">Tout révéler / masquer</button>
+      </div>
+
+      <ul id="fc-grid" class="fc-grid mt-8"><li class="text-rose/60">Chargement des vérifications…</li></ul>
+
+      <aside class="mt-12 rounded-3xl menu-card p-6 md:p-8 grid md:grid-cols-[1fr_auto] gap-4 items-center">
+        <div>
+          <h2 class="text-xl font-bold text-rose">Vous avez vu passer une autre rumeur&nbsp;?</h2>
+          <p class="mt-2 text-rose/75">Avant de partager, vérifiez sur le <a class="nova-link" href="crise.html">centre de crise</a> : toutes les informations officielles y sont datées.</p>
+        </div>
+        <a href="index.html#contact" class="justify-self-start rounded-full bg-etoile text-nuit px-6 py-3 font-bold hover:bg-rose transition-colors">Nous la signaler</a>
+      </aside>
+    </section>
+    <p id="fc-toast" class="fc-toast" role="status" hidden></p>
+  </main>
+
+  <footer class="relative z-10 border-t border-rose/10 bg-nuit/80">
+    <p class="max-w-6xl mx-auto px-4 sm:px-6 py-5 text-xs text-rose/50 flex flex-col sm:flex-row gap-2 justify-between">
+      <span>Les Mimi's · Cellule com du Centre de Contrôle Aurora</span>
+      <span>Heures en temps universel (UTC), temps de mission.</span>
+    </p>
+  </footer>
+
+  <script src="js/page.js"></script>
+  <script src="js/verifier.js"></script>
+</body>
+</html>

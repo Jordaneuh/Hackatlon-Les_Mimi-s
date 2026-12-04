@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La découverte du secteur 7 · Les Mimi's – Centre de Contrôle Aurora</title>
+  <meta name="description" content="Découverte d'une structure cristalline bioluminescente d'origine inconnue sur Kepler-452c : chronologie, données scientifiques, images, mises à jour et FAQ." />
+  <meta name="theme-color" content="#011627" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23011627'/%3E%3Cpath d='M16 5l2.6 8.4L27 16l-8.4 2.6L16 27l-2.6-8.4L5 16l8.4-2.6z' fill='%23FFE884'/%3E%3C/svg%3E" />
+  <link rel="preload" href="assets/fonts/Pally-Variable.woff2" as="font" type="font/woff2" crossorigin />
+
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { bordeaux: '#741523', rose: '#FFD4E6', nuit: '#011627', ciel: '#B6EBFF', etoile: '#FFE884' },
+          fontFamily: { pally: ['Pally', 'system-ui', 'sans-serif'] },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body class="grain font-pally min-h-screen">
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <a href="#contenu" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:bg-etoile focus:text-nuit focus:px-4 focus:py-2 focus:rounded-full">Aller au contenu</a>
+
+  <header class="sticky top-0 z-50 border-b border-rose/10 bg-nuit/85 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="index.html" class="leading-tight shrink-0">
+        <span class="block text-lg font-bold text-rose">Les Mimi's</span>
+        <span class="block text-[11px] uppercase tracking-[.2em] text-ciel/80">Cellule com · CCA</span>
+      </a>
+      <a href="index.html" class="rounded-full border border-rose/30 px-4 py-2 text-sm font-medium hover:border-etoile hover:text-etoile transition-colors">Retour<span class="hidden sm:inline"> au site</span></a>
+    </div>
+    <!-- Navigation du dossier : page courante marquée par js/page.js -->
+    <nav class="dossier-nav" aria-label="Dossier secteur 7">
+      <ul class="max-w-6xl mx-auto px-4 sm:px-6">
+        <li><a href="decouverte.html">Découverte</a></li>
+        <li><a href="index.html#pulsation">Le signal</a></li>
+        <li><a href="decodeur.html">Décodeur</a></li>
+        <li><a href="tableau-de-bord.html">Tableau de bord</a></li>
+        <li><a href="verifier.html">Vrai ou faux</a></li>
+        <li><a href="crise.html">Centre de crise</a></li>
+        <li><a href="eva.html">EVA</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="contenu" class="relative z-10">
+    <!-- EVT09-D · Section découverte. Mises à jour : data/decouverte.json -->
+    <section class="nova-hero relative overflow-hidden" aria-labelledby="titre">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 md:py-24 grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] gap-10 items-center">
+        <div>
+          <p class="nova-tag">Protocole NOVA activé · Notification d'Observation Vérifiée Anomale</p>
+          <h1 id="titre" class="mt-6 text-5xl sm:text-6xl lg:text-7xl font-bold leading-[.95] text-rose">
+            Une découverte<br /><span class="text-etoile">scientifique majeure</span>
+          </h1>
+          <p class="mt-6 text-lg sm:text-xl text-rose/80 max-w-xl">
+            Dans la vallée d'Aurelia, secteur 7, le Lt. Laurent et la Spc. Wong ont identifié une structure cristalline
+            bioluminescente d'origine inconnue. Elle émet de la lumière et un champ électromagnétique selon un cycle régulier.
+            Ce n'est ni un artefact, ni une erreur de mesure.
+          </p>
+          <p class="mt-4 text-sm text-ciel/80">Confirmée le <time datetime="2079-03-12T21:20:00Z">12 mars 2079 à 21 h 20 UTC</time> · Odyssey IV, Kepler-452c</p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href="#chronologie" class="rounded-full bg-etoile text-nuit px-6 py-3 font-bold hover:bg-rose transition-colors">Suivre la chronologie</a>
+            <a href="index.html#pulsation" class="rounded-full border border-rose/30 px-6 py-3 font-medium hover:border-etoile hover:text-etoile transition-colors">Voir le signal en direct</a>
+          </div>
+        </div>
+
+        <!-- Représentation de la structure : la lueur suit le cycle de 47 s -->
+        <figure class="nova-crystal mx-auto w-full max-w-[420px]">
+          <svg viewBox="0 0 400 420" role="img" aria-labelledby="crystal-t">
+            <title id="crystal-t">Représentation de la structure cristalline : un amas de prismes translucides de 3,2 mètres, entouré d'un halo lumineux.</title>
+            <defs>
+              <radialGradient id="halo" cx="50%" cy="55%" r="50%"><stop offset="0" stop-color="#FFE884" stop-opacity=".75" /><stop offset=".45" stop-color="#FFD4E6" stop-opacity=".25" /><stop offset="1" stop-color="#FFD4E6" stop-opacity="0" /></radialGradient>
+              <linearGradient id="prism" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#B6EBFF" /><stop offset=".6" stop-color="#FFD4E6" /><stop offset="1" stop-color="#ffffff" /></linearGradient>
+            </defs>
+            <circle class="nc-halo" cx="200" cy="240" r="190" fill="url(#halo)" />
+            <ellipse cx="200" cy="350" rx="150" ry="26" fill="#741523" opacity=".7" />
+            <g class="nc-prisms" stroke="#011627" stroke-opacity=".35" stroke-width="2" fill="url(#prism)">
+              <path d="M150 350 L150 170 L178 120 L206 170 L206 350 Z" transform="rotate(-14 178 350)" />
+              <path d="M188 352 L188 110 L218 52 L248 110 L248 352 Z" />
+              <path d="M236 352 L236 200 L258 162 L280 200 L280 352 Z" transform="rotate(16 258 352)" />
+              <path d="M120 352 L120 262 L136 236 L152 262 L152 352 Z" transform="rotate(-32 136 352)" />
+              <path d="M268 352 L268 278 L282 254 L296 278 L296 352 Z" transform="rotate(34 282 352)" />
+            </g>
+            <g stroke="#ffffff" stroke-opacity=".45" stroke-width="2"><path d="M218 52 V352" /><path d="M178 120 V350" transform="rotate(-14 178 350)" /></g>
+            <!-- Échelle -->
+            <g class="nc-scale" font-size="13" fill="#B6EBFF"><path d="M330 352 V52" stroke="#B6EBFF" stroke-dasharray="4 5" /><path d="M322 52 H338 M322 352 H338" stroke="#B6EBFF" /><text x="344" y="206">3,2 m</text></g>
+          </svg>
+          <figcaption class="mt-3 text-center text-sm text-rose/60">Représentation réalisée par la cellule d'après les descriptions de l'équipage. La lueur suit le cycle mesuré de 47 s.</figcaption>
+        </figure>
+      </div>
+
+      <!-- Données scientifiques -->
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
+        <dl class="nova-figures">
+          <div><dt>Hauteur</dt><dd>3,2 <small>m</small></dd></div>
+          <div><dt>Cycle lumineux initial</dt><dd>47 <small>s</small></dd></div>
+          <div><dt>Premier signal capté</dt><dd>3 min 42 <small>s</small></dd></div>
+          <div><dt>Distance de repérage</dt><dd>200 <small>m</small></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- Chronologie -->
+    <section id="chronologie" class="py-20 md:py-28">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-10">
+        <div>
+          <p class="text-sm uppercase tracking-[.25em] text-ciel mb-3">Chronologie</p>
+          <h2 class="text-4xl md:text-5xl font-bold text-rose leading-tight">De l'alerte à la confirmation</h2>
+          <p class="mt-5 text-lg text-rose/75">Six heures séparent la première détection automatique de la confirmation par l'équipage. Chaque étape a été vérifiée avant d'être publiée.</p>
+        </div>
+        <ol class="nova-steps">
+          <li><time datetime="2079-03-12T15:37:00Z">12 mars · 15 h 37</time><h3>Signal anormal détecté</h3><p>Les antennes de l'Odyssey IV enregistrent un signal électromagnétique de 3 min 42 s venant de la vallée d'Aurelia. Sa fréquence ne figure dans aucune base de données connue.</p></li>
+          <li><time datetime="2079-03-12T16:10:00Z">12 mars · 16 h 10</time><h3>Un rythme régulier</h3><p>Le signal se répète toutes les 47 secondes. L'hypothèse d'un écho de l'antenne est écartée.</p></li>
+          <li><time datetime="2079-03-12T19:05:00Z">12 mars · 19 h 05</time><h3>EVA d'investigation</h3><p>À la demande du Dr. Patel et après évaluation des risques par la Cdt. Ripley, Laurent et Wong sortent vers le secteur 7. <a class="nova-link" href="eva.html">Revoir le parcours</a></p></li>
+          <li><time datetime="2079-03-12T20:06:00Z">12 mars · 20 h 06</time><h3>« Quelque chose reflète la lumière »</h3><p>À 200 mètres, l'équipage repère un reflet qui n'a rien de rocheux. Une balise radio est posée à proximité.</p></li>
+          <li class="is-key"><time datetime="2079-03-12T21:20:00Z">12 mars · 21 h 20</time><h3>Découverte confirmée</h3><p>La structure cristalline est identifiée comme la source du signal. Activation du Protocole NOVA : chaque information est vérifiée avant diffusion.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Visuels -->
+    <section class="pb-20 md:pb-28">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <p class="text-sm uppercase tracking-[.25em] text-ciel mb-3">Images et données</p>
+        <h2 class="text-3xl md:text-4xl font-bold text-rose">Sur le terrain</h2>
+        <div class="mt-8 grid md:grid-cols-3 gap-4">
+          <figure class="menu-card rounded-3xl p-3 md:col-span-2">
+            <img class="rounded-2xl w-full h-auto" src="assets/img/eva/secteur-7-800.webp" srcset="assets/img/eva/secteur-7-800.webp 800w, assets/img/eva/secteur-7-1600.webp 1600w" sizes="(min-width: 768px) 700px, 100vw" width="1600" height="1000" loading="lazy" alt="Carte en relief du secteur 7 : la structure se trouve au nord-est du lit du fleuve, au bout du parcours de l'EVA." />
+            <figcaption class="px-1 pt-3 text-sm text-rose/70">Secteur 7, vallée d'Aurelia. La structure se situe au point d'arrivée de l'EVA-01. <a class="nova-link" href="eva.html">Carte interactive</a></figcaption>
+          </figure>
+          <figure class="menu-card rounded-3xl p-3">
+            <img class="rounded-2xl w-full h-auto" src="assets/img/galerie/aurelia_03-800.webp" width="800" height="500" loading="lazy" alt="Vue aérienne du méandre de la vallée d'Aurelia, aux reliefs stratifiés roses et rouges." />
+            <figcaption class="px-1 pt-3 text-sm text-rose/70">La vallée d'Aurelia vue lors du survol du 12 mars (Cdt. E. Ripley).</figcaption>
+          </figure>
+        </div>
+        <div class="mt-4 grid sm:grid-cols-3 gap-4">
+          <div class="nova-data"><p class="nd-label">Rayonnement</p><p class="nd-value">Bioluminescence cyclique</p><p class="nd-note">Lumière émise selon le même cycle que le signal radio.</p></div>
+          <div class="nova-data"><p class="nd-label">Champ électromagnétique</p><p class="nd-value">Faible mais mesurable</p><p class="nd-note">Relevé par les capteurs de la balise posée sur place.</p></div>
+          <div class="nova-data"><p class="nd-label">Origine</p><p class="nd-value">Inconnue</p><p class="nd-note">Aucune hypothèse n'est privilégiée à ce stade.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mises à jour (alimentées par data/decouverte.json) -->
+    <section id="mises-a-jour" class="pb-20 md:pb-28">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-10">
+        <div>
+          <p class="text-sm uppercase tracking-[.25em] text-ciel mb-3">Suivi</p>
+          <h2 class="text-3xl md:text-4xl font-bold text-rose">Mises à jour</h2>
+          <p class="mt-4 text-rose/75">Les nouvelles observations s'ajoutent ici au fil des analyses, la plus récente en premier.</p>
+        </div>
+        <ol id="nova-updates" class="nova-updates" aria-live="polite"><li class="text-rose/60">Chargement des mises à jour…</li></ol>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="pb-24 md:pb-32">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6">
+        <p class="text-sm uppercase tracking-[.25em] text-ciel mb-3">Questions du public</p>
+        <h2 class="text-3xl md:text-4xl font-bold text-rose">FAQ</h2>
+        <div class="mt-8 space-y-3">
+          <details class="faq"><summary>Qu'a-t-on découvert exactement&nbsp;?</summary><p>Une structure cristalline de 3,2 mètres de haut, translucide, qui émet de la lumière et un champ électromagnétique selon un cycle régulier. Elle est à l'origine du signal capté le 12 mars.</p></details>
+          <details class="faq"><summary>Pourquoi parle-t-on d'une découverte majeure&nbsp;?</summary><p>Parce qu'aucun phénomène naturel connu ne produit un tel cycle à la fois lumineux et électromagnétique. C'est une anomalie géologique active, observée pour la première fois.</p></details>
+          <details class="faq"><summary>Sait-on d'où vient la structure&nbsp;?</summary><p>Non. Son origine est inconnue et aucune hypothèse n'est privilégiée. Les équipes scientifiques poursuivent les mesures avant toute conclusion.</p></details>
+          <details class="faq"><summary>L'équipage est-il en sécurité&nbsp;?</summary><p>Oui. Les six astronautes sont en bonne santé. Le champ mesuré est faible et ne présente pas de risque connu. <a class="nova-link" href="crise.html#statut-equipage">Statut de l'équipage</a></p></details>
+          <details class="faq"><summary>Qu'est-ce que le Protocole NOVA&nbsp;?</summary><p>La procédure du CCA pour les observations anormales vérifiées : on publie uniquement ce qui est établi, avec un vocabulaire précis, et on présente les hypothèses comme telles.</p></details>
+          <details class="faq"><summary>Où suivre la suite&nbsp;?</summary><p>Sur cette page (rubrique Mises à jour), sur le <a class="nova-link" href="index.html#pulsation">module du signal en direct</a> et sur le <a class="nova-link" href="decodeur.html">décodeur de la séquence</a>.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="relative z-10 border-t border-rose/10 bg-nuit/80">
+    <p class="max-w-6xl mx-auto px-4 sm:px-6 py-5 text-xs text-rose/50 flex flex-col sm:flex-row gap-2 justify-between">
+      <span>Les Mimi's · Cellule com du Centre de Contrôle Aurora</span>
+      <span>Heures en temps universel (UTC), temps de mission.</span>
+    </p>
+  </footer>
+
+  <script src="js/page.js"></script>
+  <script src="js/decouverte.js"></script>
+</body>
+</html>

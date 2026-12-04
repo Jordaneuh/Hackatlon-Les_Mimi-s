@@ -1,0 +1,21 @@
+{
+  "_aide": "Mises à jour de la page decouverte.html. Ajouter une entrée : at (date ISO UTC), title, text. L'ordre n'a pas d'importance, la page trie de la plus récente à la plus ancienne.",
+  "updates": [
+    {
+      "at": "2079-03-12T21:20:00Z",
+      "title": "Découverte confirmée",
+      "text": "La structure cristalline est identifiée comme la source du signal. Activation du Protocole NOVA."
+    },
+    {
+      "at": "2079-03-12T23:05:00Z",
+      "title": "Premières mesures de la balise",
+      "text": "La balise posée à 200 m confirme un champ électromagnétique faible mais mesurable, synchronisé sur le cycle lumineux de 47 secondes."
+    },
+    {
+      "at": "2079-03-13T11:40:00Z",
+      "title": "Changement de cycle",
+      "text": "La structure a modifié son cycle : une pulsation toutes les 4,7 secondes au lieu de 47. Le champ électromagnétique a été multiplié par dix et le signal contient une séquence qui se répète. Analyse en cours.",
+      "link": { "href": "decodeur.html", "label": "Suivre le décodage" }
+    }
+  ]
+}
